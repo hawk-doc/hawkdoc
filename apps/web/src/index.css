@@ -213,6 +213,11 @@
            text-notion-text dark:text-[#e8eaed] font-medium;
   }
 
+  .sidebar-item-name {
+    @apply flex-1 min-w-0 truncate text-left rounded outline-none
+           focus-visible:ring-2 focus-visible:ring-notion-accent dark:focus-visible:ring-[#8ab4f8];
+  }
+
   .sidebar-rename-input {
     @apply flex-1 min-w-0 bg-white dark:bg-[#2d2f31] rounded px-1 text-sm
            text-notion-text dark:text-[#e8eaed] outline-none

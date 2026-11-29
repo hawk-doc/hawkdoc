@@ -135,3 +135,49 @@ describe('Sidebar starring', () => {
     expect(rowTitles()).toEqual(['Budget', 'Holiday']);
   });
 });
+
+describe('Sidebar keyboard access', () => {
+  it('lists each document as a button that opens it', () => {
+    const props = renderSidebar();
+    const holiday = screen.getByRole('button', { name: 'Holiday' });
+    fireEvent.click(holiday);
+    expect(props.onActivate).toHaveBeenCalledWith('d2');
+  });
+
+  it('marks the open document as current', () => {
+    renderSidebar();
+    expect(screen.getByRole('button', { name: 'Budget' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('button', { name: 'Holiday' }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('starts a rename on F2 without opening the document', () => {
+    const props = renderSidebar();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Holiday' }), { key: 'F2' });
+    expect((screen.getByRole('textbox', { name: '' }) as HTMLInputElement).value).toBe('Holiday');
+    expect(props.onActivate).not.toHaveBeenCalled();
+  });
+
+  it('returns focus to the document after a keyboard rename', () => {
+    const props = renderSidebar();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Holiday' }), { key: 'F2' });
+    const input = document.querySelector<HTMLInputElement>('.sidebar-rename-input')!;
+    fireEvent.change(input, { target: { value: 'Trip' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(props.onRename).toHaveBeenCalledWith('d2', 'Trip');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Holiday' }));
+  });
+
+  it('returns focus to the document when a rename is cancelled with Escape', () => {
+    const props = renderSidebar();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Budget' }), { key: 'F2' });
+    fireEvent.keyDown(document.querySelector('.sidebar-rename-input')!, { key: 'Escape' });
+    expect(props.onRename).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Budget' }));
+  });
+
+  it('names the delete button after its document', () => {
+    const props = renderSidebar();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Holiday' }));
+    expect(props.onDelete).toHaveBeenCalledWith('d2');
+  });
+});

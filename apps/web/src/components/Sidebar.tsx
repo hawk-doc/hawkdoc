@@ -135,7 +135,7 @@ export function Sidebar({
     }
   };
 
-  const startEdit = (doc: DocMeta, row: string, e: React.MouseEvent) => {
+  const startEdit = (doc: DocMeta, row: string, e: React.SyntheticEvent) => {
     e.stopPropagation();
     setEditing({ row, id: doc.id });
     setEditValue(doc.title.trim() || 'Untitled');
@@ -146,6 +146,20 @@ export function Sidebar({
     onRename(editing.id, editValue.trim() || 'Untitled');
     setEditing(null);
   };
+
+  /**
+   * The rename input unmounts when a rename ends, which would drop keyboard
+   * focus to <body>. When the rename was finished from the keyboard, hand
+   * focus back to the row's name button instead.
+   */
+  const refocusRow = useRef<string | null>(null);
+  useEffect(() => {
+    if (editing || !refocusRow.current) return;
+    const row = refocusRow.current;
+    refocusRow.current = null;
+    const buttons = panelRef.current?.querySelectorAll<HTMLElement>('[data-row]') ?? [];
+    [...buttons].find((el) => el.dataset.row === row)?.focus();
+  }, [editing]);
 
   /**
    * One document in the list. A document can be listed under more than one
@@ -174,14 +188,27 @@ export function Sidebar({
             onBlur={commitEdit}
             onKeyDown={(e) => {
               if (isComposingKey(e)) return;
+              if (e.key !== 'Enter' && e.key !== 'Escape') return;
+              refocusRow.current = row;
               if (e.key === 'Enter') commitEdit();
-              if (e.key === 'Escape') setEditing(null);
+              else setEditing(null);
             }}
             onClick={(e) => e.stopPropagation()}
             className="sidebar-rename-input"
           />
         ) : (
-          <span className="flex-1 truncate">{name}</span>
+          // A real button so the list works from the keyboard: Tab reaches each
+          // document, Enter/Space opens it (the click bubbles to the row) and
+          // F2 renames it, matching double-click.
+          <button
+            type="button"
+            data-row={row}
+            aria-current={doc.id === activeId ? 'page' : undefined}
+            onKeyDown={(e) => { if (e.key === 'F2') startEdit(doc, row, e); }}
+            className="sidebar-item-name"
+          >
+            {name}
+          </button>
         )}
 
         {!isEditing && (
@@ -213,6 +240,7 @@ export function Sidebar({
           <button
             type="button"
             title="Delete"
+            aria-label={`Delete ${name}`}
             onClick={(e) => { e.stopPropagation(); onDelete(doc.id); }}
             className="sidebar-delete-btn"
           >
