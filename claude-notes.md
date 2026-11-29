@@ -16,7 +16,7 @@
 - [ ] (bug/hardening) Add unique index on `LOWER(email)` in schema.sql once safe (see PR #27 risks). Caveat: auth.email.test.ts inserts legacy case-only duplicates directly, so the index would break those tests; needs a guarded DO block + test rework.
 - [ ] (enhancement) Web: no toast system exists; PR #35 added an inline alert in EditorToolbar for upload errors. Consider a shared toast for other silent `console.error` paths.
 - [ ] (enhancement) Consider a Redis-backed rate limiter for multi-instance deployments (`TRUST_PROXY` env now exists, PR #32).
-- [ ] (enhancement) Sidebar drawer / VersionHistoryPanel: focus handling (move focus in on open, return on close).
+- [ ] (enhancement) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
 - [ ] (bug) Sidebar rename input Escape (Sidebar.tsx ~178) bubbles to the drawer's document Escape listener, likely closing the drawer too; verify.
 
 ## History
@@ -69,6 +69,7 @@
 - 2026-11-26 | bug | bug/auth-modal-escape | https://github.com/hawk-doc/hawkdoc/pull/81 | merged (AuthModal Escape via window capture + stopImmediatePropagation; test run of the schedule)
 - 2026-11-27 | enhancement | enhancement/auth-modal-dialog-a11y | https://github.com/hawk-doc/hawkdoc/pull/82 | open, awaiting owner review (AuthModal role=dialog + aria-labelledby, Tab trap, focus return, close aria-label; test run of the schedule)
 - 2026-11-28 | bug | bug/find-replace-ime-escape | https://github.com/hawk-doc/hawkdoc/pull/83 | open, awaiting owner review (find panel capture-phase listener skips IME composing keys; isComposingKey accepts native events; first FindReplacePlugin tests; #82 merged; test run of the schedule)
+- 2026-11-29 | enhancement | enhancement/sidebar-keyboard-access | https://github.com/hawk-doc/hawkdoc/pull/84 | open, awaiting owner review (doc names are buttons: Enter opens, F2 renames, focus returns after rename, aria-current, delete aria-label; #83 merged; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -78,21 +79,21 @@
 - Scheduled-run sessions: CronCreate rejects `CRON_TZ=` prefixes (5 fields only); can't be named or given notifications, so the "HawkDoc daily PR" schedule must be set up by the owner in the routines UI.
 - `listDocs` test helper returns titles only; use `GET /api/documents/:id` (`updatedAt`) for timestamps.
 - The "HawkDoc daily PR" schedule was created via CronCreate (id 454aa911, `30 3 * * *`, session-only, no email/push); owner should still set up the real routine in the UI.
-- CronCreate id bd9be73a (2026-10-04, `30 3 * * *`) again session-only; the owner must still create the real routine in the UI. Run `npm test --workspace=apps/api` separately: `--workspaces` output tails only the web results.
-- Root `npm run lint/typecheck` only cover web; run `npm run typecheck --workspace=apps/api` too (api has no lint script; lint-staged covers it on commit). CronCreate id 1ee59160 (2026-10-05) is again session-only.
-- 2026-11-01: CronCreate id 6626502a (`30 3 * * *`, session-only, no name/email/push). Whitespace-only title bug fixed (PR #57). Ideas left: unique LOWER(email) index; Redis-backed rate limiter.
-- 2026-11-02: CronCreate id 202c1bb8 Static asset headers live in app.ts `express.static` options. Full api run ~2 min incl. pg/redis setup.
-- 2026-11-03: CronCreate id 40a10895 Global error handler in app.ts now honors 4xx from body-parser. `npm ci` takes ~2 min: start it in background right away.
-- 2026-11-04: CronCreate id f0e924bc `pgrep -f "npm ci"` matches its own shell; check the log file instead. Web-only run (~4 min) needs no DB. Ideas left: web tab title done; Redis rate limiter; unique LOWER(email) index.
-- 2026-11-05: CronCreate rejected `CRON_TZ=`; created session-only `30 3 * * *` id 16eb4bcb (no name/email/push). Bug source: inconsistency between routes (GET /:id ignored Redis buffer while duplicate/versions used it). Api suite 118 tests ~45s; `npm ci` ~3 min, start in background.
-- 2026-11-06: CronCreate id 958a44e5 (`0 9 * * *` accepted without CRON_TZ, session-only, local tz UTC, no name/email/push). Save path is localStorage (sync), so unload flush is safe. Ideas left: pagehide-like flush for other debounced writes; toast system.
-- 2026-11-07: CronCreate id e25f15e8 (`30 3 * * *`, session-only, no name/email/push). Bug source: schemas that validate before trimming (check other `z.string().min(1)` fields). `npm ci` (~3 min) finishes after `husky`; wait on node_modules/.bin/vitest, not pgrep. Ideas left: Bearer scheme match is case-sensitive in middleware/auth.ts.
-- 2026-11-08: CronCreate id a01d0a54 Unused imports in new test files fail api typecheck (TS6133): run it before committing. Ideas left: other `z.string().min(1)` fields validated before trim.
-- 2026-11-09: CronCreate rejected `CRON_TZ=`; created session-only `30 3 * * *` id 05d461a9 (no name/email/push). Don't `git checkout -B` a placeholder branch name then rename: push only once, after naming. validate-before-trim sweep of api zod strings is now complete.
-- 2026-11-10: CronCreate id 5c40da71 Api run (npm ci + pg/redis + 131 tests) ~4 min. Ideas left: other hardening headers (helmet-like) are done except HSTS (belongs at the proxy).
-- 2026-11-11: CronCreate not called (session-only, 7-day expiry, no name/tz/email/push). Web components with untested logic (FindReplacePlugin, SlashCommandMenu, BubbleMenu) are a good bug source. Component exports other than components fail lint (react-refresh): put helpers in `lib/`. Lexical merges tags of batched updates, so don't use tags to skip updates; jsdom needs `Element.prototype.scrollIntoView` stubbed.
+- (2026-10-04, `30 3 * * *`) again session-only; the owner must still create the real routine in the UI. Run `npm test --workspace=apps/api` separately: `--workspaces` output tails only the web results.
+- Root `npm run lint/typecheck` only cover web; run `npm run typecheck --workspace=apps/api` too (api has no lint script; lint-staged covers it on commit). (2026-10-05) is again session-only.
+- 2026-11-01: Whitespace-only title bug fixed (PR #57). Ideas left: unique LOWER(email) index; Redis-backed rate limiter.
+- 2026-11-02: Static asset headers live in app.ts `express.static` options. Full api run ~2 min incl. pg/redis setup.
+- 2026-11-03: Global error handler in app.ts now honors 4xx from body-parser. `npm ci` takes ~2 min: start it in background right away.
+- 2026-11-04: `pgrep -f "npm ci"` matches its own shell; check the log file instead. Web-only run (~4 min) needs no DB. Ideas left: web tab title done; Redis rate limiter; unique LOWER(email) index.
+- 2026-11-05: Bug source: inconsistency between routes (GET /:id ignored Redis buffer while duplicate/versions used it). Api suite 118 tests ~45s; `npm ci` ~3 min, start in background.
+- 2026-11-06: Save path is localStorage (sync), so unload flush is safe. Ideas left: pagehide-like flush for other debounced writes; toast system.
+- 2026-11-07: Bug source: schemas that validate before trimming (check other `z.string().min(1)` fields). `npm ci` (~3 min) finishes after `husky`; wait on node_modules/.bin/vitest, not pgrep. Ideas left: Bearer scheme match is case-sensitive in middleware/auth.ts.
+- 2026-11-08: Unused imports in new test files fail api typecheck (TS6133): run it before committing. Ideas left: other `z.string().min(1)` fields validated before trim.
+- 2026-11-09: Don't `git checkout -B` a placeholder branch name then rename: push only once, after naming. validate-before-trim sweep of api zod strings is now complete.
+- 2026-11-10: Api run (npm ci + pg/redis + 131 tests) ~4 min. Ideas left: other hardening headers (helmet-like) are done except HSTS (belongs at the proxy).
+- 2026-11-11: Web components with untested logic (FindReplacePlugin, SlashCommandMenu, BubbleMenu) are a good bug source. Component exports other than components fail lint (react-refresh): put helpers in `lib/`. Lexical merges tags of batched updates, so don't use tags to skip updates; jsdom needs `Element.prototype.scrollIntoView` stubbed.
 - 2026-11-12: CodeBlockPlugin CopyButton now tested; jsdom has no jest-dom matchers — compare `textContent`. Ideas left: CodeHeader inline styles -> Tailwind; SlashCommandMenu/BubbleMenu untested.
-- 2026-11-13: CronCreate not called (session-only, no CRON_TZ/name/email/push); owner must create the real routine in the claude.ai UI. Lexical components can be tested with a bare `createEditor()` (no root element) + mocked `window.getSelection`; `{ discrete: true }` updates fire listeners synchronously. Verify new tests fail by `git stash push <file>`.
+- 2026-11-13: Lexical components can be tested with a bare `createEditor()` (no root element) + mocked `window.getSelection`; `{ discrete: true }` updates fire listeners synchronously. Verify new tests fail by `git stash push <file>`.
 - 2026-11-14: Remaining non-Tailwind `style=` uses in web are dynamic (positions, CSS vars, font previews) or react-pdf: leave them. Verify Tailwind arbitrary classes by grepping `apps/web/dist/assets/*.css` after build. Web tests now 253.
 - 2026-11-15: `editor.dispatchCommand` returns the handled boolean: an easy way to test Lexical key handlers. dev still shows 253 web tests (open PRs aren't merged).
 - 2026-11-16: Web tsconfig lib < ES2022: no `Array.prototype.at` in tests. vitest `mock.contexts` gives `this` of each call. Web tests now 258 on this branch.
@@ -105,6 +106,7 @@
 - Setup prompt keeps firing daily: there is no durable routine tool here (CronCreate is session-only, no name/CRON_TZ/email/push), so don't create one; tell the owner to create/fix the real routine in the claude.ai UI.
 - 2026-11-24: Document-level Escape listeners (VersionHistoryPanel, Sidebar, Editor focus mode) fire under modals; modals should use window capture + stopImmediatePropagation (ShortcutsDialog pattern). Ideas left: AuthModal Escape uses document bubble too. Web tests now 282 on this branch.
 - 2026-11-25: getByLabelText matches every element labelled by an id (dialog + input) — use getByRole(role,{name}). Web-only change: lint+typecheck+build+web tests ~3 min after `npm ci` (~40s today). Web tests now 283 on this branch.
-- 2026-11-26: Setup prompt fired again; CronCreate not called (session-only). AuthModal tests mock useAuth; Escape test copies ConfirmDialog's panelUnderneath helper. Web tests now 285 on this branch.
-- 2026-11-27: Setup prompt fired again; CronCreate not called. All modals now have dialog a11y; next a11y candidates: Sidebar drawer / VersionHistoryPanel focus handling. Web tests now 288 on this branch.
-- 2026-11-28: Setup prompt fired again; CronCreate not called. FindReplacePlugin's document capture listener stopPropagation()s Escape while open, so doc-bubble listeners never see it (no leak) but input handlers don't run either. Plugin tests: mock composer context with bare createEditor(); open via keyDown(document,{key:'f',ctrlKey:true}). Web tests now 291 on this branch.
+- 2026-11-26: AuthModal tests mock useAuth; Escape test copies ConfirmDialog's panelUnderneath helper. Web tests now 285 on this branch.
+- 2026-11-27: All modals now have dialog a11y; next a11y candidates: Sidebar drawer / VersionHistoryPanel focus handling. Web tests now 288 on this branch.
+- 2026-11-28: FindReplacePlugin's document capture listener stopPropagation()s Escape while open, so doc-bubble listeners never see it (no leak) but input handlers don't run either. Plugin tests: mock composer context with bare createEditor(); open via keyDown(document,{key:'f',ctrlKey:true}). Web tests now 291 on this branch.
+- 2026-11-29: Backlog had a stale item (Sidebar/VersionHistoryPanel focus already on dev): grep before picking. jsdom has no `CSS.escape`; match `dataset` instead of building selectors. Rename the local branch before the first push. Web tests now 297 on this branch.
