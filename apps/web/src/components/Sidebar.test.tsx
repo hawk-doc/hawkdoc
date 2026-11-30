@@ -119,6 +119,25 @@ describe('Sidebar starring', () => {
     expect(props.onRename).toHaveBeenCalledWith('d1', '予算');
   });
 
+  it('cancels a rename on Escape without also closing the sidebar', () => {
+    const props = renderSidebar({ docs: [doc('d1', 'Budget')] });
+
+    fireEvent.doubleClick(document.querySelector('.sidebar-item')!);
+    const input = document.querySelector('.sidebar-rename-input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'Draft' } });
+    fireEvent.keyDown(input, { key: 'Escape' });
+
+    expect(document.querySelector('.sidebar-rename-input')).toBeNull();
+    expect(props.onRename).not.toHaveBeenCalled();
+    expect(props.onClose).not.toHaveBeenCalled();
+  });
+
+  it('still closes on Escape when no rename is in progress', () => {
+    const props = renderSidebar();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(props.onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('offers more starred documents when there are more to load', () => {
     const starred = doc('d1', 'Budget', true);
     const props = renderSidebar({

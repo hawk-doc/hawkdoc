@@ -175,7 +175,12 @@ export function Sidebar({
             onKeyDown={(e) => {
               if (isComposingKey(e)) return;
               if (e.key === 'Enter') commitEdit();
-              if (e.key === 'Escape') setEditing(null);
+              if (e.key === 'Escape') {
+                // Cancel only the rename: without this the drawer's document-level
+                // Escape listener also sees the key and closes the sidebar.
+                e.stopPropagation();
+                setEditing(null);
+              }
             }}
             onClick={(e) => e.stopPropagation()}
             className="sidebar-rename-input"
