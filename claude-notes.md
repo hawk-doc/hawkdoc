@@ -17,7 +17,7 @@
 - [ ] (enhancement) Web: no toast system exists; PR #35 added an inline alert in EditorToolbar for upload errors. Consider a shared toast for other silent `console.error` paths.
 - [ ] (enhancement) Consider a Redis-backed rate limiter for multi-instance deployments (`TRUST_PROXY` env now exists, PR #32).
 - [ ] (enhancement) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
-- [ ] (bug) Sidebar rename input Escape (Sidebar.tsx ~178) bubbles to the drawer's document Escape listener, likely closing the drawer too; verify.
+- [ ] (bug, verify) Sidebar rename: if a browser fires blur when the input unmounts after Escape, the stale onBlur→commitEdit may still commit the cancelled rename. Not reproducible in jsdom.
 
 ## History
 - 2026-09-30 | bug | bug/case-insensitive-email | https://github.com/hawk-doc/hawkdoc/pull/27 | open, awaiting owner review (first run with memory; recent history: #23 enhancement/tests, #24-26 features)
@@ -71,6 +71,8 @@
 - 2026-11-28 | bug | bug/find-replace-ime-escape | https://github.com/hawk-doc/hawkdoc/pull/83 | open, awaiting owner review (find panel capture-phase listener skips IME composing keys; isComposingKey accepts native events; first FindReplacePlugin tests; #82 merged; test run of the schedule)
 - 2026-11-29 | enhancement | enhancement/sidebar-keyboard-access | https://github.com/hawk-doc/hawkdoc/pull/84 | open, awaiting owner review (doc names are buttons: Enter opens, F2 renames, focus returns after rename, aria-current, delete aria-label; #83 merged; test run of the schedule)
 
+- 2026-11-30 | bug | bug/sidebar-rename-escape | https://github.com/hawk-doc/hawkdoc/pull/85 | open, awaiting owner review (rename input Escape stopPropagation so drawer stays open; durable routine creation not possible from cloud session, see map; test run of the schedule)
+
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
 - Don't read the huge `list_pull_requests` output directly; it is persisted to a file — parse with python for number/head/title.
@@ -110,3 +112,4 @@
 - 2026-11-27: All modals now have dialog a11y; next a11y candidates: Sidebar drawer / VersionHistoryPanel focus handling. Web tests now 288 on this branch.
 - 2026-11-28: FindReplacePlugin's document capture listener stopPropagation()s Escape while open, so doc-bubble listeners never see it (no leak) but input handlers don't run either. Plugin tests: mock composer context with bare createEditor(); open via keyDown(document,{key:'f',ctrlKey:true}). Web tests now 291 on this branch.
 - 2026-11-29: Backlog had a stale item (Sidebar/VersionHistoryPanel focus already on dev): grep before picking. jsdom has no `CSS.escape`; match `dataset` instead of building selectors. Rename the local branch before the first push. Web tests now 297 on this branch.
+- 2026-11-30: React synthetic e.stopPropagation() stops native bubbling to document listeners (React 17+ root delegation), so it is enough for input-level Escape vs doc-level listeners. Web tests now 293 on dev+this branch.
