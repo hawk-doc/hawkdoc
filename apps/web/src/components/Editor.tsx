@@ -27,6 +27,7 @@ import { $createTemplateVariableNode } from '../nodes/TemplateVariableNode';
 import { TablePlugin } from './TablePlugin';
 import { FindReplacePlugin } from './FindReplacePlugin';
 import { DocumentStats } from './DocumentStats';
+import { DocumentTitle } from './DocumentTitle';
 import { DraggableBlockPlugin } from './DraggableBlockPlugin';
 import { useAutoSave, loadDocContent } from '../hooks/useAutoSave';
 import { exportPdf } from '../lib/pdfExport';
@@ -365,22 +366,11 @@ export function Editor({ docId, title, onTitleChange, collabToken, collabUser }:
           {/* White paper */}
           <div ref={onPaperRef} className="relative bg-white dark:bg-[#1e1e1e] p-6 sm:p-10 lg:p-[72px] min-h-[60vh] lg:min-h-[1123px] shadow-[0_1px_3px_rgba(0,0,0,0.12),0_4px_16px_rgba(0,0,0,0.10)]">
             {/* Document title */}
-            <textarea
+            <DocumentTitle
               value={title}
-              onChange={(e) => onTitleChange(e.target.value)}
-              placeholder="Untitled"
-              rows={1}
-              // The API rejects titles longer than this; stop them here rather
-              // than letting the save fail with a 400 the user never sees.
+              onChange={onTitleChange}
+              onSubmit={() => editorInstance?.focus()}
               maxLength={MAX_TITLE_LENGTH}
-              className="w-full text-[28px] sm:text-[34px] lg:text-[40px] font-bold text-notion-text dark:text-[#e8eaed] placeholder-notion-muted dark:placeholder-[#5f6368]
-                         border-none outline-none bg-transparent mb-8 leading-tight tracking-tight
-                         resize-none overflow-hidden block"
-              onInput={(e) => {
-                const el = e.currentTarget;
-                el.style.height = 'auto';
-                el.style.height = el.scrollHeight + 'px';
-              }}
             />
 
             {/* Lexical editor */}
