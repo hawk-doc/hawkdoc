@@ -16,8 +16,10 @@
 - [ ] (bug/hardening) Add unique index on `LOWER(email)` in schema.sql once safe (see PR #27 risks). Caveat: auth.email.test.ts inserts legacy case-only duplicates directly, so the index would break those tests; needs a guarded DO block + test rework.
 - [ ] (enhancement) Web: no toast system exists; PR #35 added an inline alert in EditorToolbar for upload errors. Consider a shared toast for other silent `console.error` paths.
 - [ ] (enhancement) Consider a Redis-backed rate limiter for multi-instance deployments (`TRUST_PROXY` env now exists, PR #32).
-- [ ] (enhancement) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
+- [ ] (enhancement, blocked on PR #84) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
 - [ ] (bug, verify) Sidebar rename: if a browser fires blur when the input unmounts after Escape, the stale onBlur→commitEdit may still commit the cancelled rename. Not reproducible in jsdom.
+
+- [ ] (bug, verify) Existing titles containing newlines (saved before PR #86) are shown as-is; consider normalising on load.
 
 ## History
 - 2026-09-30 | bug | bug/case-insensitive-email | https://github.com/hawk-doc/hawkdoc/pull/27 | open, awaiting owner review (first run with memory; recent history: #23 enhancement/tests, #24-26 features)
@@ -65,13 +67,14 @@
 - 2026-11-22 | bug | bug/image-error-state | https://github.com/hawk-doc/hawkdoc/pull/77 | open, awaiting owner review (ImageNode broken state via React state + Tailwind, clears on load; first ImageNode tests; test run of the schedule)
 - 2026-11-23 | enhancement | enhancement/input-dialog-dark-mode | https://github.com/hawk-doc/hawkdoc/pull/78 | open, awaiting owner review (InputDialog dark: classes, Tab trap, focus return, role=dialog; #76 merged; test run of the schedule)
 - 2026-11-24 | bug | bug/escape-closes-dialog-only | https://github.com/hawk-doc/hawkdoc/pull/79 | open, awaiting owner review (Escape in ConfirmDialog/InputDialog no longer also closes VersionHistoryPanel/Sidebar/focus mode; first ConfirmDialog tests; test run of the schedule)
-- 2026-11-25 | enhancement | enhancement/input-dialog-accessible-name | https://github.com/hawk-doc/hawkdoc/pull/80 | open, awaiting owner review (dialog aria-labelledby title + aria-describedby message via useId; #78/#79 merged; test run of the schedule)
+- 2026-11-25 | enhancement | enhancement/input-dialog-accessible-name | https://github.com/hawk-doc/hawkdoc/pull/80 | merged (dialog aria-labelledby title + aria-describedby message via useId; #78/#79 merged; test run of the schedule)
 - 2026-11-26 | bug | bug/auth-modal-escape | https://github.com/hawk-doc/hawkdoc/pull/81 | merged (AuthModal Escape via window capture + stopImmediatePropagation; test run of the schedule)
-- 2026-11-27 | enhancement | enhancement/auth-modal-dialog-a11y | https://github.com/hawk-doc/hawkdoc/pull/82 | open, awaiting owner review (AuthModal role=dialog + aria-labelledby, Tab trap, focus return, close aria-label; test run of the schedule)
+- 2026-11-27 | enhancement | enhancement/auth-modal-dialog-a11y | https://github.com/hawk-doc/hawkdoc/pull/82 | merged (AuthModal role=dialog + aria-labelledby, Tab trap, focus return, close aria-label; test run of the schedule)
 - 2026-11-28 | bug | bug/find-replace-ime-escape | https://github.com/hawk-doc/hawkdoc/pull/83 | open, awaiting owner review (find panel capture-phase listener skips IME composing keys; isComposingKey accepts native events; first FindReplacePlugin tests; #82 merged; test run of the schedule)
 - 2026-11-29 | enhancement | enhancement/sidebar-keyboard-access | https://github.com/hawk-doc/hawkdoc/pull/84 | open, awaiting owner review (doc names are buttons: Enter opens, F2 renames, focus returns after rename, aria-current, delete aria-label; #83 merged; test run of the schedule)
+- 2026-11-30 | bug | bug/sidebar-rename-escape | https://github.com/hawk-doc/hawkdoc/pull/85 | merged (rename input Escape stopPropagation so drawer stays open; durable routine creation not possible from cloud session, see map; test run of the schedule)
 
-- 2026-11-30 | bug | bug/sidebar-rename-escape | https://github.com/hawk-doc/hawkdoc/pull/85 | open, awaiting owner review (rename input Escape stopPropagation so drawer stays open; durable routine creation not possible from cloud session, see map; test run of the schedule)
+- 2026-12-01 | enhancement | enhancement/title-enter-to-body | https://github.com/hawk-doc/hawkdoc/pull/86 | open, awaiting owner review (DocumentTitle component: Enter focuses body, pasted newlines -> spaces, refit height on value change, aria-label; #85 merged; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -113,3 +116,4 @@
 - 2026-11-28: FindReplacePlugin's document capture listener stopPropagation()s Escape while open, so doc-bubble listeners never see it (no leak) but input handlers don't run either. Plugin tests: mock composer context with bare createEditor(); open via keyDown(document,{key:'f',ctrlKey:true}). Web tests now 291 on this branch.
 - 2026-11-29: Backlog had a stale item (Sidebar/VersionHistoryPanel focus already on dev): grep before picking. jsdom has no `CSS.escape`; match `dataset` instead of building selectors. Rename the local branch before the first push. Web tests now 297 on this branch.
 - 2026-11-30: React synthetic e.stopPropagation() stops native bubbling to document listeners (React 17+ root delegation), so it is enough for input-level Escape vs doc-level listeners. Web tests now 293 on dev+this branch.
+- 2026-12-01: `gh api` (REST) works in this session (create PRs with `gh api repos/hawk-doc/hawkdoc/pulls -f ... -F body=@file`). Editor.tsx has no tests: extract small components (DocumentTitle) to test. Web tests now 300 on this branch. Again no durable routine tool: owner must create the routine in the UI.
