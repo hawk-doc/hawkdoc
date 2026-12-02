@@ -1,6 +1,7 @@
 import { DOCS_LIST_KEY, DOC_KEY_PREFIX, STORAGE_KEY, TRASH_LIST_KEY } from '../constants/autosave';
 import { MAX_TITLE_LENGTH } from '../constants/editor';
 import { clearLocalVersions } from './versions/localVersions';
+import { toSingleLineTitle } from './title';
 import type { AutoSaveData, DocMeta } from '../interfaces';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -36,7 +37,7 @@ interface ApiDocRow {
 function toDocMeta(row: ApiDocRow): DocMeta {
   return {
     id: row.id,
-    title: row.title,
+    title: toSingleLineTitle(row.title),
     updatedAt: row.updated_at ? new Date(row.updated_at).getTime() : Date.now(),
     ...(row.starred ? { starred: true } : {}),
     ...(row.deleted_at ? { deletedAt: new Date(row.deleted_at).getTime() } : {}),
@@ -126,11 +127,15 @@ function saveDocs(docs: DocMeta[]): void {
   localStorage.setItem(DOCS_LIST_KEY, JSON.stringify(docs));
 }
 
+function withSingleLineTitles(docs: DocMeta[]): DocMeta[] {
+  return docs.map((doc) => ({ ...doc, title: toSingleLineTitle(doc.title) }));
+}
+
 // Offline trash. Content stays under its DOC_KEY_PREFIX key while a document
 // sits in the trash, so restoring brings the text back with it.
 function loadLocalTrash(): DocMeta[] {
   const raw = localStorage.getItem(TRASH_LIST_KEY);
-  return raw ? (JSON.parse(raw) as DocMeta[]) : [];
+  return raw ? withSingleLineTitles(JSON.parse(raw) as DocMeta[]) : [];
 }
 
 function saveTrash(docs: DocMeta[]): void {
@@ -139,14 +144,14 @@ function saveTrash(docs: DocMeta[]): void {
 
 function loadLocalDocs(): DocMeta[] {
   const raw = localStorage.getItem(DOCS_LIST_KEY);
-  if (raw) return JSON.parse(raw) as DocMeta[];
+  if (raw) return withSingleLineTitles(JSON.parse(raw) as DocMeta[]);
 
   // Migrate from old single-doc format
   const id = genId();
   const old = localStorage.getItem(STORAGE_KEY);
   let title = 'Untitled';
   try {
-    if (old) title = (JSON.parse(old) as { title?: string }).title ?? 'Untitled';
+    if (old) title = toSingleLineTitle((JSON.parse(old) as { title?: string }).title ?? 'Untitled');
   } catch { /* ignore */ }
   if (old) localStorage.setItem(`${DOC_KEY_PREFIX}${id}`, old);
 

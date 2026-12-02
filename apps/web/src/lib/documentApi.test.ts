@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   fetchDocuments,
   fetchTrashedDocuments,
@@ -162,5 +162,27 @@ describe('starring offline', () => {
 
   it('refuses to star a document that isn\'t there', async () => {
     await expect(setStarred('missing-id', true, OFFLINE)).rejects.toThrow(/not found/i);
+  });
+});
+
+describe('titles saved with line breaks', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('loads offline titles as a single line', async () => {
+    localStorage.setItem(DOCS_LIST_KEY, JSON.stringify([{ id: 'a', title: 'Line one\nLine two', updatedAt: 1 }]));
+    localStorage.setItem(TRASH_LIST_KEY, JSON.stringify([{ id: 'b', title: 'Old\r\ntitle', updatedAt: 1, deletedAt: 2 }]));
+
+    expect(titles(await fetchDocuments(OFFLINE))).toEqual(['Line one Line two']);
+    expect(titles(await fetchTrashedDocuments(OFFLINE))).toEqual(['Old title']);
+  });
+
+  it('loads API titles as a single line', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify([{ id: 'a', title: 'Line one\nLine two' }]), { status: 200 }),
+    );
+
+    expect(titles(await fetchDocuments('token'))).toEqual(['Line one Line two']);
   });
 });

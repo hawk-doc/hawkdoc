@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { isComposingKey } from '../lib/keyboard';
+import { toSingleLineTitle } from '../lib/title';
 
 interface DocumentTitleProps {
   value: string;
@@ -38,7 +39,7 @@ export function DocumentTitle({ value, onChange, onSubmit, maxLength }: Document
     <textarea
       ref={ref}
       value={value}
-      onChange={(e) => onChange(e.target.value.replace(/\r?\n/g, ' '))}
+      onChange={(e) => onChange(toSingleLineTitle(e.target.value))}
       onKeyDown={handleKeyDown}
       placeholder="Untitled"
       aria-label="Document title"
