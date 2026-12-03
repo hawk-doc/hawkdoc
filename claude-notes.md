@@ -17,9 +17,8 @@
 - [ ] (enhancement) Web: no toast system exists; PR #35 added an inline alert in EditorToolbar for upload errors. Consider a shared toast for other silent `console.error` paths.
 - [ ] (enhancement) Consider a Redis-backed rate limiter for multi-instance deployments (`TRUST_PROXY` env now exists, PR #32).
 - [ ] (enhancement, blocked on PR #84) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
+- [ ] (enhancement, after #88) One-off migration/backfill to flatten line breaks in existing `documents.title` rows.
 - [ ] (bug, verify) Sidebar rename: if a browser fires blur when the input unmounts after Escape, the stale onBlur→commitEdit may still commit the cancelled rename. Not reproducible in jsdom.
-
-- [ ] (enhancement) Server-side: normalise/strip line breaks in titles in the API zod schema (client-side done in PR #87).
 
 ## History
 - 2026-09-30 | bug | bug/case-insensitive-email | https://github.com/hawk-doc/hawkdoc/pull/27 | open, awaiting owner review (first run with memory; recent history: #23 enhancement/tests, #24-26 features)
@@ -75,7 +74,8 @@
 - 2026-11-30 | bug | bug/sidebar-rename-escape | https://github.com/hawk-doc/hawkdoc/pull/85 | merged (rename input Escape stopPropagation so drawer stays open; durable routine creation not possible from cloud session, see map; test run of the schedule)
 
 - 2026-12-01 | enhancement | enhancement/title-enter-to-body | https://github.com/hawk-doc/hawkdoc/pull/86 | open, awaiting owner review (DocumentTitle component: Enter focuses body, pasted newlines -> spaces, refit height on value change, aria-label; #85 merged; test run of the schedule)
-- 2026-12-02 | bug | bug/normalize-loaded-titles | https://github.com/hawk-doc/hawkdoc/pull/87 | open, awaiting owner review (lib/title.ts toSingleLineTitle applied in documentApi loads + DocumentTitle; #86 merged; test run of the schedule)
+- 2026-12-02 | bug | bug/normalize-loaded-titles | https://github.com/hawk-doc/hawkdoc/pull/87 | merged (lib/title.ts toSingleLineTitle applied in documentApi loads + DocumentTitle; #86 merged; test run of the schedule)
+- 2026-12-03 | enhancement | enhancement/api-single-line-titles | https://github.com/hawk-doc/hawkdoc/pull/88 | open, awaiting owner review (API TitleSchema: line breaks -> spaces via transform().pipe(); #87 merged; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -119,3 +119,4 @@
 - 2026-11-30: React synthetic e.stopPropagation() stops native bubbling to document listeners (React 17+ root delegation), so it is enough for input-level Escape vs doc-level listeners. Web tests now 293 on dev+this branch.
 - 2026-12-01: `gh api` (REST) works in this session (create PRs with `gh api repos/hawk-doc/hawkdoc/pulls -f ... -F body=@file`). Editor.tsx has no tests: extract small components (DocumentTitle) to test. Web tests now 300 on this branch. Again no durable routine tool: owner must create the routine in the UI.
 - 2026-12-02: Titles reach the UI only via DocMeta from documentApi (toDocMeta, loadLocalDocs, loadLocalTrash): normalise there. Setup prompt fired again; push OK, no durable routine tool. Web tests now 304 on this branch.
+- 2026-12-03: zod 3.23: normalise-then-validate with `z.string().transform(...).pipe(z.string().min().max())`; `.default()` still works on it. Api tests now 132. Setup prompt fired again; push OK, still no durable routine tool.
