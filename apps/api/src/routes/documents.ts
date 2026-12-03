@@ -42,9 +42,14 @@ documentsRouter.use(requireAuth);
 /** Also enforced in the editor, so a long title fails before it is typed */
 const MAX_TITLE_LENGTH = 500;
 
-// Trimmed first, so a title of only spaces is rejected as empty rather than
-// stored as a document the sidebar can only show as blank.
-const TitleSchema = z.string().trim().min(1).max(MAX_TITLE_LENGTH);
+// A title is a single line: the editor turns line breaks into spaces, and so
+// does the API, so a client that sends "a\nb" can't store a title the sidebar
+// and tab title can't show. Trimmed after that, so a title of only spaces or
+// line breaks is rejected as empty rather than stored as a blank document.
+const TitleSchema = z
+  .string()
+  .transform((title) => title.replace(/\r\n|[\r\n]/g, ' ').trim())
+  .pipe(z.string().min(1).max(MAX_TITLE_LENGTH));
 
 const CreateDocSchema = z.object({
   title: TitleSchema.default('Untitled'),

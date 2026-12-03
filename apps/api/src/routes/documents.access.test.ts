@@ -86,6 +86,17 @@ describe('document input validation', () => {
     expect(res.body.title).toBe('Padded');
   });
 
+  it('stores titles as a single line, turning line breaks into spaces', async () => {
+    const user = await signUp();
+    const created = await request(app).post('/api/documents').set(user.auth).send({ title: 'Q3\nplan' }).expect(201);
+    expect(created.body.title).toBe('Q3 plan');
+
+    const res = await request(app).patch(`/api/documents/${created.body.id}`).set(user.auth).send({ title: '\r\nOne\r\ntwo\rthree\n' }).expect(200);
+    expect(res.body.title).toBe('One two three');
+
+    await request(app).patch(`/api/documents/${created.body.id}`).set(user.auth).send({ title: '\n \r\n' }).expect(400);
+  });
+
   it('rejects an update that changes nothing without touching updated_at', async () => {
     const user = await signUp();
     const doc = await createDoc(user, 'Stable');
