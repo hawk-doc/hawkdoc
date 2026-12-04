@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import type { EditorState } from 'lexical';
+import { downloadBlob, downloadFilename } from './download';
 
 // @react-pdf/renderer and its dependencies (pdfkit, fontkit, yoga, …) are
 // most of the app's JavaScript, but they're only needed when someone exports.
@@ -38,13 +39,5 @@ export async function exportPdf(editorState: EditorState, title: string): Promis
     watermark: 'HawkDoc',
   });
   const blob = await pdf(element).toBlob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${title || 'document'}.pdf`;
-  a.hidden = true;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, downloadFilename(title, 'pdf'));
 }

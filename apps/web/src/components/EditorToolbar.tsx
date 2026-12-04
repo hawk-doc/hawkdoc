@@ -65,6 +65,7 @@ import {
 import { preloadPdfExport } from '../lib/pdfExport';
 import { preloadDocxExport } from '../lib/docxExport';
 import { preloadDocxImport } from '../lib/docxImport';
+import { downloadBlob, downloadFilename } from '../lib/download';
 
 
 
@@ -302,7 +303,7 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
   }, [editor]);
 
   const exportMarkdown = useCallback(() => {
-    download(`${title || 'document'}.md`, getMarkdownString(), 'text/markdown');
+    downloadBlob(new Blob([getMarkdownString()], { type: 'text/markdown' }), downloadFilename(title, 'md'));
     setExportOpen(false);
   }, [getMarkdownString, title]);
 
@@ -310,7 +311,7 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
     const root = editor.getRootElement();
     if (!root) return;
     const html = `<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="UTF-8"><title>${title}</title></head>\n<body>\n${root.innerHTML}\n</body>\n</html>`;
-    download(`${title || 'document'}.html`, html, 'text/html');
+    downloadBlob(new Blob([html], { type: 'text/html' }), downloadFilename(title, 'html'));
     setExportOpen(false);
   }, [editor, title]);
 
@@ -854,14 +855,4 @@ function ColorPalette({
       </div>
     </div>
   );
-}
-
-function download(filename: string, content: string, type: string) {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
 }
