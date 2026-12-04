@@ -72,10 +72,10 @@
 - 2026-11-28 | bug | bug/find-replace-ime-escape | https://github.com/hawk-doc/hawkdoc/pull/83 | open, awaiting owner review (find panel capture-phase listener skips IME composing keys; isComposingKey accepts native events; first FindReplacePlugin tests; #82 merged; test run of the schedule)
 - 2026-11-29 | enhancement | enhancement/sidebar-keyboard-access | https://github.com/hawk-doc/hawkdoc/pull/84 | open, awaiting owner review (doc names are buttons: Enter opens, F2 renames, focus returns after rename, aria-current, delete aria-label; #83 merged; test run of the schedule)
 - 2026-11-30 | bug | bug/sidebar-rename-escape | https://github.com/hawk-doc/hawkdoc/pull/85 | merged (rename input Escape stopPropagation so drawer stays open; durable routine creation not possible from cloud session, see map; test run of the schedule)
-
 - 2026-12-01 | enhancement | enhancement/title-enter-to-body | https://github.com/hawk-doc/hawkdoc/pull/86 | open, awaiting owner review (DocumentTitle component: Enter focuses body, pasted newlines -> spaces, refit height on value change, aria-label; #85 merged; test run of the schedule)
 - 2026-12-02 | bug | bug/normalize-loaded-titles | https://github.com/hawk-doc/hawkdoc/pull/87 | merged (lib/title.ts toSingleLineTitle applied in documentApi loads + DocumentTitle; #86 merged; test run of the schedule)
 - 2026-12-03 | enhancement | enhancement/api-single-line-titles | https://github.com/hawk-doc/hawkdoc/pull/88 | open, awaiting owner review (API TitleSchema: line breaks -> spaces via transform().pipe(); #87 merged; test run of the schedule)
+- 2026-12-04 | bug | bug/export-download-revoke | https://github.com/hawk-doc/hawkdoc/pull/89 | open, awaiting owner review (lib/download.ts downloadBlob: attached anchor + revoke after 10s, downloadFilename trims; used by PDF/DOCX/MD/HTML exports; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -120,3 +120,4 @@
 - 2026-12-01: `gh api` (REST) works in this session (create PRs with `gh api repos/hawk-doc/hawkdoc/pulls -f ... -F body=@file`). Editor.tsx has no tests: extract small components (DocumentTitle) to test. Web tests now 300 on this branch. Again no durable routine tool: owner must create the routine in the UI.
 - 2026-12-02: Titles reach the UI only via DocMeta from documentApi (toDocMeta, loadLocalDocs, loadLocalTrash): normalise there. Setup prompt fired again; push OK, no durable routine tool. Web tests now 304 on this branch.
 - 2026-12-03: zod 3.23: normalise-then-validate with `z.string().transform(...).pipe(z.string().min().max())`; `.default()` still works on it. Api tests now 132. Setup prompt fired again; push OK, still no durable routine tool.
+- 2026-12-04: All file downloads go through `lib/download.ts` (downloadBlob/downloadFilename); reuse it for any new export. Untested-file sweep (`find` src minus `*.test.*`) is a quick bug source: left TablePlugin, useDocumentVersions, CollaborationPlugin, PageBreakNode. Web tests now 309 on this branch. Setup prompt fired again; push OK, still no durable routine tool.
