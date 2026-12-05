@@ -96,26 +96,28 @@ function TableActionMenuPlugin(): JSX.Element | null {
 
   return (
     <div
-      className="fixed z-50 flex items-center gap-0.5 bg-white rounded-lg shadow-lg border border-notion-border px-1 py-0.5"
+      role="toolbar"
+      aria-label="Table actions"
+      className="fixed z-50 flex items-center gap-0.5 bg-white dark:bg-[#2d2f31] rounded-lg shadow-lg border border-notion-border dark:border-[#3c4043] px-1 py-0.5"
       style={{ top: menuPos.top, left: menuPos.left }}
       onMouseDown={(e) => e.preventDefault()}
     >
       <ActionBtn title="Add row below" onClick={addRow}>
-        <Plus size={12} />
-        <span className="text-[10px]">Row</span>
+        <Plus size={12} aria-hidden="true" />
+        <span aria-hidden="true" className="text-[10px]">Row</span>
       </ActionBtn>
       <ActionBtn title="Add column right" onClick={addColumn}>
-        <Plus size={12} />
-        <span className="text-[10px]">Col</span>
+        <Plus size={12} aria-hidden="true" />
+        <span aria-hidden="true" className="text-[10px]">Col</span>
       </ActionBtn>
-      <div className="w-px h-4 bg-notion-border mx-0.5" />
+      <div aria-hidden="true" className="w-px h-4 bg-notion-border dark:bg-[#3c4043] mx-0.5" />
       <ActionBtn title="Delete row" onClick={deleteRow} danger>
-        <Trash2 size={12} />
-        <span className="text-[10px]">Row</span>
+        <Trash2 size={12} aria-hidden="true" />
+        <span aria-hidden="true" className="text-[10px]">Row</span>
       </ActionBtn>
       <ActionBtn title="Delete column" onClick={deleteColumn} danger>
-        <Trash2 size={12} />
-        <span className="text-[10px]">Col</span>
+        <Trash2 size={12} aria-hidden="true" />
+        <span aria-hidden="true" className="text-[10px]">Col</span>
       </ActionBtn>
     </div>
   );
@@ -136,10 +138,11 @@ function ActionBtn({
     <button
       type="button"
       title={title}
+      aria-label={title}
       className={`flex items-center gap-0.5 px-1.5 py-1 rounded text-xs transition-colors
         ${danger
-          ? 'text-red-400 hover:text-red-600 hover:bg-red-50'
-          : 'text-notion-muted hover:text-notion-text hover:bg-notion-hover'
+          ? 'text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:text-red-300 dark:hover:bg-red-500/10'
+          : 'text-notion-muted dark:text-[#9aa0a6] hover:text-notion-text dark:hover:text-[#e8eaed] hover:bg-notion-hover dark:hover:bg-[#3c4043]'
         }`}
       onMouseDown={(e) => {
         e.preventDefault();
