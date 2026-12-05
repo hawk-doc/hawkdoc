@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `POST /api/auth/login` and `/register` are rate limited per client IP (20 requests per 15 minutes each by default; `AUTH_RATE_LIMIT_MAX` and `AUTH_RATE_LIMIT_WINDOW_SEC`). Over the limit the API answers 429 with a `Retry-After` header. The counter is in memory, per API process
 
 ### Changed
+- The table action menu (add/delete row and column) follows dark mode instead of showing a white panel, and screen readers announce it as a "Table actions" toolbar with a full name for each button (e.g. "Delete column" instead of "Row"/"Col")
 - The document title stays on one line: Enter moves the cursor into the document body instead of adding a line break, pasted line breaks become spaces, the field resizes to fit when switching to a document with a long title, and screen readers announce it as "Document title"
 - API responses carry `X-Content-Type-Options: nosniff` and no longer send the `X-Powered-By: Express` header
 - The API accepts the `Bearer` auth scheme in any letter case (`bearer <token>`), as RFC 7235 requires, instead of answering 401
