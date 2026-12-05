@@ -18,6 +18,7 @@
 - [ ] (enhancement) Consider a Redis-backed rate limiter for multi-instance deployments (`TRUST_PROXY` env now exists, PR #32).
 - [ ] (enhancement, blocked on PR #84) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
 - [ ] (enhancement, after #88) One-off migration/backfill to flatten line breaks in existing `documents.title` rows.
+- [ ] (enhancement) Table action menu is mouse-only (buttons act on mousedown); add keyboard reachability (follow-up to PR #90) once Lexical selection-on-blur behaviour is verified.
 - [ ] (bug, verify) Sidebar rename: if a browser fires blur when the input unmounts after Escape, the stale onBlur→commitEdit may still commit the cancelled rename. Not reproducible in jsdom.
 
 ## History
@@ -76,6 +77,7 @@
 - 2026-12-02 | bug | bug/normalize-loaded-titles | https://github.com/hawk-doc/hawkdoc/pull/87 | merged (lib/title.ts toSingleLineTitle applied in documentApi loads + DocumentTitle; #86 merged; test run of the schedule)
 - 2026-12-03 | enhancement | enhancement/api-single-line-titles | https://github.com/hawk-doc/hawkdoc/pull/88 | open, awaiting owner review (API TitleSchema: line breaks -> spaces via transform().pipe(); #87 merged; test run of the schedule)
 - 2026-12-04 | bug | bug/export-download-revoke | https://github.com/hawk-doc/hawkdoc/pull/89 | open, awaiting owner review (lib/download.ts downloadBlob: attached anchor + revoke after 10s, downloadFilename trims; used by PDF/DOCX/MD/HTML exports; test run of the schedule)
+- 2026-12-05 | enhancement | enhancement/table-menu-dark-a11y | https://github.com/hawk-doc/hawkdoc/pull/90 | open, awaiting owner review (table action menu: dark: classes, role=toolbar, aria-labels; first TablePlugin tests; #86/#87/#89 merged, #84/#88 still open; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -121,3 +123,4 @@
 - 2026-12-02: Titles reach the UI only via DocMeta from documentApi (toDocMeta, loadLocalDocs, loadLocalTrash): normalise there. Setup prompt fired again; push OK, no durable routine tool. Web tests now 304 on this branch.
 - 2026-12-03: zod 3.23: normalise-then-validate with `z.string().transform(...).pipe(z.string().min().max())`; `.default()` still works on it. Api tests now 132. Setup prompt fired again; push OK, still no durable routine tool.
 - 2026-12-04: All file downloads go through `lib/download.ts` (downloadBlob/downloadFilename); reuse it for any new export. Untested-file sweep (`find` src minus `*.test.*`) is a quick bug source: left TablePlugin, useDocumentVersions, CollaborationPlugin, PageBreakNode. Web tests now 309 on this branch. Setup prompt fired again; push OK, still no durable routine tool.
+- 2026-12-05: Plugins with many Lexical calls test easily by vi.mock-ing `lexical`/`@lexical/table` and a fake editor whose registerUpdateListener collects listeners. A dark-mode sweep (`grep -L dark: components/*.tsx`) finds UX gaps. Web tests now 313 on this branch. Setup prompt fired again; push OK, still no durable routine tool.
