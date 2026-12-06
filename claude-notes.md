@@ -19,7 +19,6 @@
 - [ ] (enhancement, blocked on PR #84) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
 - [ ] (enhancement, after #88) One-off migration/backfill to flatten line breaks in existing `documents.title` rows.
 - [ ] (enhancement) Table action menu is mouse-only (buttons act on mousedown); add keyboard reachability (follow-up to PR #90) once Lexical selection-on-blur behaviour is verified.
-- [ ] (bug, verify) Sidebar rename: if a browser fires blur when the input unmounts after Escape, the stale onBlur→commitEdit may still commit the cancelled rename. Not reproducible in jsdom.
 
 ## History
 - 2026-09-30 | bug | bug/case-insensitive-email | https://github.com/hawk-doc/hawkdoc/pull/27 | open, awaiting owner review (first run with memory; recent history: #23 enhancement/tests, #24-26 features)
@@ -77,7 +76,8 @@
 - 2026-12-02 | bug | bug/normalize-loaded-titles | https://github.com/hawk-doc/hawkdoc/pull/87 | merged (lib/title.ts toSingleLineTitle applied in documentApi loads + DocumentTitle; #86 merged; test run of the schedule)
 - 2026-12-03 | enhancement | enhancement/api-single-line-titles | https://github.com/hawk-doc/hawkdoc/pull/88 | open, awaiting owner review (API TitleSchema: line breaks -> spaces via transform().pipe(); #87 merged; test run of the schedule)
 - 2026-12-04 | bug | bug/export-download-revoke | https://github.com/hawk-doc/hawkdoc/pull/89 | open, awaiting owner review (lib/download.ts downloadBlob: attached anchor + revoke after 10s, downloadFilename trims; used by PDF/DOCX/MD/HTML exports; test run of the schedule)
-- 2026-12-05 | enhancement | enhancement/table-menu-dark-a11y | https://github.com/hawk-doc/hawkdoc/pull/90 | open, awaiting owner review (table action menu: dark: classes, role=toolbar, aria-labels; first TablePlugin tests; #86/#87/#89 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-05 | enhancement | enhancement/table-menu-dark-a11y | https://github.com/hawk-doc/hawkdoc/pull/90 | merged (table action menu: dark: classes, role=toolbar, aria-labels; first TablePlugin tests; #86/#87/#89 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-06 | bug | bug/sidebar-rename-stale-blur | https://github.com/hawk-doc/hawkdoc/pull/91 | open, awaiting owner review (editingRef guards commitEdit so a stale blur after Escape/Enter can't commit/double-rename; #90 merged; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -86,8 +86,6 @@
 - Code on `dev` is already well hardened (zod everywhere, ownership checks); bugs are subtle — read `routes/auth.ts`, uploads, and web upload/auth code rather than running checks (all green at start).
 - Scheduled-run sessions: CronCreate rejects `CRON_TZ=` prefixes (5 fields only); can't be named or given notifications, so the "HawkDoc daily PR" schedule must be set up by the owner in the routines UI.
 - `listDocs` test helper returns titles only; use `GET /api/documents/:id` (`updatedAt`) for timestamps.
-- The "HawkDoc daily PR" schedule was created via CronCreate (id 454aa911, `30 3 * * *`, session-only, no email/push); owner should still set up the real routine in the UI.
-- (2026-10-04, `30 3 * * *`) again session-only; the owner must still create the real routine in the UI. Run `npm test --workspace=apps/api` separately: `--workspaces` output tails only the web results.
 - Root `npm run lint/typecheck` only cover web; run `npm run typecheck --workspace=apps/api` too (api has no lint script; lint-staged covers it on commit). (2026-10-05) is again session-only.
 - 2026-11-01: Whitespace-only title bug fixed (PR #57). Ideas left: unique LOWER(email) index; Redis-backed rate limiter.
 - 2026-11-02: Static asset headers live in app.ts `express.static` options. Full api run ~2 min incl. pg/redis setup.
@@ -124,3 +122,4 @@
 - 2026-12-03: zod 3.23: normalise-then-validate with `z.string().transform(...).pipe(z.string().min().max())`; `.default()` still works on it. Api tests now 132. Setup prompt fired again; push OK, still no durable routine tool.
 - 2026-12-04: All file downloads go through `lib/download.ts` (downloadBlob/downloadFilename); reuse it for any new export. Untested-file sweep (`find` src minus `*.test.*`) is a quick bug source: left TablePlugin, useDocumentVersions, CollaborationPlugin, PageBreakNode. Web tests now 309 on this branch. Setup prompt fired again; push OK, still no durable routine tool.
 - 2026-12-05: Plugins with many Lexical calls test easily by vi.mock-ing `lexical`/`@lexical/table` and a fake editor whose registerUpdateListener collects listeners. A dark-mode sweep (`grep -L dark: components/*.tsx`) finds UX gaps. Web tests now 313 on this branch. Setup prompt fired again; push OK, still no durable routine tool.
+- 2026-12-06: Stale-closure bugs (handler runs before re-render) reproduce in jsdom by firing both events inside one `act(() => {...})` batch. Run `npm test --workspace=apps/api` separately: `--workspaces` tails only web. Web tests now 316 on this branch. Setup prompt fired again; push OK, still no durable routine tool (CronCreate is session-only).
