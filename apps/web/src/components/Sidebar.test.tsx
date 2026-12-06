@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { Sidebar } from './Sidebar';
 import type { DocMeta } from '../interfaces';
 
@@ -130,6 +130,50 @@ describe('Sidebar starring', () => {
     expect(document.querySelector('.sidebar-rename-input')).toBeNull();
     expect(props.onRename).not.toHaveBeenCalled();
     expect(props.onClose).not.toHaveBeenCalled();
+  });
+
+  // The input unmounts on the next render, so a blur that lands before then
+  // runs the handler from the render where the rename was still in progress.
+  it('does not commit a cancelled rename when blur follows Escape', () => {
+    const props = renderSidebar({ docs: [doc('d1', 'Budget')] });
+
+    fireEvent.doubleClick(document.querySelector('.sidebar-item')!);
+    const input = document.querySelector('.sidebar-rename-input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'Draft' } });
+    act(() => {
+      fireEvent.keyDown(input, { key: 'Escape' });
+      fireEvent.blur(input);
+    });
+
+    expect(document.querySelector('.sidebar-rename-input')).toBeNull();
+    expect(props.onRename).not.toHaveBeenCalled();
+  });
+
+  it('renames once when blur follows Enter', () => {
+    const props = renderSidebar({ docs: [doc('d1', 'Budget')] });
+
+    fireEvent.doubleClick(document.querySelector('.sidebar-item')!);
+    const input = document.querySelector('.sidebar-rename-input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'Draft' } });
+    act(() => {
+      fireEvent.keyDown(input, { key: 'Enter' });
+      fireEvent.blur(input);
+    });
+
+    expect(props.onRename).toHaveBeenCalledTimes(1);
+    expect(props.onRename).toHaveBeenCalledWith('d1', 'Draft');
+  });
+
+  it('commits a rename when the input loses focus', () => {
+    const props = renderSidebar({ docs: [doc('d1', 'Budget')] });
+
+    fireEvent.doubleClick(document.querySelector('.sidebar-item')!);
+    const input = document.querySelector('.sidebar-rename-input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '  Draft  ' } });
+    fireEvent.blur(input);
+
+    expect(props.onRename).toHaveBeenCalledWith('d1', 'Draft');
+    expect(document.querySelector('.sidebar-rename-input')).toBeNull();
   });
 
   it('still closes on Escape when no rename is in progress', () => {

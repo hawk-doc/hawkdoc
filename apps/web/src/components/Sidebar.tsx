@@ -84,6 +84,12 @@ export function Sidebar({
   // { id } confirms one document, 'all' confirms emptying the trash
   const [pendingPurge, setPendingPurge] = useState<DocMeta | 'all' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Mirrors `editing` synchronously. Escape/Enter end the edit, but the input
+  // only unmounts on the next render, and a blur that fires before then (or
+  // the browser's blur as the focused input is removed) runs a handler that
+  // closed over the old `editing`. Reading this ref instead stops that blur
+  // from committing a cancelled rename or renaming twice.
+  const editingRef = useRef<{ row: string; id: string } | null>(null);
   const panelRef = useRef<HTMLElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const isDrawer = !useMediaQuery(MD);
@@ -137,14 +143,21 @@ export function Sidebar({
 
   const startEdit = (doc: DocMeta, row: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setEditing({ row, id: doc.id });
+    editingRef.current = { row, id: doc.id };
+    setEditing(editingRef.current);
     setEditValue(doc.title.trim() || 'Untitled');
   };
 
-  const commitEdit = () => {
-    if (!editing) return;
-    onRename(editing.id, editValue.trim() || 'Untitled');
+  const endEdit = () => {
+    editingRef.current = null;
     setEditing(null);
+  };
+
+  const commitEdit = () => {
+    const current = editingRef.current;
+    if (!current) return;
+    endEdit();
+    onRename(current.id, editValue.trim() || 'Untitled');
   };
 
   /**
@@ -179,7 +192,7 @@ export function Sidebar({
                 // Cancel only the rename: without this the drawer's document-level
                 // Escape listener also sees the key and closes the sidebar.
                 e.stopPropagation();
-                setEditing(null);
+                endEdit();
               }
             }}
             onClick={(e) => e.stopPropagation()}

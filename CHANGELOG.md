@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The sign-in / sign-up modal is announced as a modal dialog named by its heading, keeps Tab focus inside itself while open, returns focus to what was focused before it opened, and its close button has an accessible name
 
 ### Fixed
+- Renaming a document in the sidebar no longer applies a cancelled rename, or sends the same rename twice, when the input loses focus right after Escape or Enter
 - PDF, Markdown and HTML exports no longer risk being cancelled in Firefox and Safari: the download link's object URL was revoked immediately after the click. All four exports (PDF, Word, Markdown, HTML) now share one download helper that keeps the URL alive briefly, and a blank title exports as `document.<ext>` instead of `   .<ext>`
 - Titles saved with line breaks before the title field became single-line now load as one line (line breaks become spaces) in the title field, sidebar and exports, offline and signed in
 - Pressing Escape while renaming a document in the sidebar cancels only the rename. Before, the same press also closed the sidebar drawer on small screens
