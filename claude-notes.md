@@ -18,6 +18,8 @@
 - [ ] (enhancement) Consider a Redis-backed rate limiter for multi-instance deployments (`TRUST_PROXY` env now exists, PR #32).
 - [ ] (enhancement, blocked on PR #84) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
 - [ ] (enhancement, after #88) One-off migration/backfill to flatten line breaks in existing `documents.title` rows.
+- [ ] (enhancement) BubbleMenu/EditorToolbar buttons act on mousedown only: keyboard users can't activate them with Enter/Space (Btn has no onClick). Needs care not to steal editor selection.
+- [ ] (enhancement) EditorToolbar `Btn` has no aria-pressed/aria-label (title only): mirror PR #92.
 - [ ] (enhancement) Table action menu is mouse-only (buttons act on mousedown); add keyboard reachability (follow-up to PR #90) once Lexical selection-on-blur behaviour is verified.
 
 ## History
@@ -77,7 +79,8 @@
 - 2026-12-03 | enhancement | enhancement/api-single-line-titles | https://github.com/hawk-doc/hawkdoc/pull/88 | open, awaiting owner review (API TitleSchema: line breaks -> spaces via transform().pipe(); #87 merged; test run of the schedule)
 - 2026-12-04 | bug | bug/export-download-revoke | https://github.com/hawk-doc/hawkdoc/pull/89 | open, awaiting owner review (lib/download.ts downloadBlob: attached anchor + revoke after 10s, downloadFilename trims; used by PDF/DOCX/MD/HTML exports; test run of the schedule)
 - 2026-12-05 | enhancement | enhancement/table-menu-dark-a11y | https://github.com/hawk-doc/hawkdoc/pull/90 | merged (table action menu: dark: classes, role=toolbar, aria-labels; first TablePlugin tests; #86/#87/#89 merged, #84/#88 still open; test run of the schedule)
-- 2026-12-06 | bug | bug/sidebar-rename-stale-blur | https://github.com/hawk-doc/hawkdoc/pull/91 | open, awaiting owner review (editingRef guards commitEdit so a stale blur after Escape/Enter can't commit/double-rename; #90 merged; test run of the schedule)
+- 2026-12-06 | bug | bug/sidebar-rename-stale-blur | https://github.com/hawk-doc/hawkdoc/pull/91 | merged (editingRef guards commitEdit so a stale blur after Escape/Enter can't commit/double-rename; #90 merged; test run of the schedule)
+- 2026-12-07 | enhancement | enhancement/bubble-menu-a11y | https://github.com/hawk-doc/hawkdoc/pull/92 | open, awaiting owner review (BubbleMenu role=toolbar, aria-label/aria-pressed, shortcut tooltips; #91 merged, #84/#88 still open; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -123,3 +126,4 @@
 - 2026-12-04: All file downloads go through `lib/download.ts` (downloadBlob/downloadFilename); reuse it for any new export. Untested-file sweep (`find` src minus `*.test.*`) is a quick bug source: left TablePlugin, useDocumentVersions, CollaborationPlugin, PageBreakNode. Web tests now 309 on this branch. Setup prompt fired again; push OK, still no durable routine tool.
 - 2026-12-05: Plugins with many Lexical calls test easily by vi.mock-ing `lexical`/`@lexical/table` and a fake editor whose registerUpdateListener collects listeners. A dark-mode sweep (`grep -L dark: components/*.tsx`) finds UX gaps. Web tests now 313 on this branch. Setup prompt fired again; push OK, still no durable routine tool.
 - 2026-12-06: Stale-closure bugs (handler runs before re-render) reproduce in jsdom by firing both events inside one `act(() => {...})` batch. Run `npm test --workspace=apps/api` separately: `--workspaces` tails only web. Web tests now 316 on this branch. Setup prompt fired again; push OK, still no durable routine tool (CronCreate is session-only).
+- 2026-12-07: Headless Lexical `text.select()` doesn't copy the node's format onto the RangeSelection; call `.toggleFormat('bold')` on the returned selection to test format-dependent UI. Web tests now 319 on this branch. Setup prompt fired again; push OK, still no durable routine tool (CronCreate is session-only).
