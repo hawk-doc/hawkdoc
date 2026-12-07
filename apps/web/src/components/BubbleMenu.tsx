@@ -10,6 +10,7 @@ import {
 import { TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { Bold, Italic, Underline, Strikethrough, Code2, Link } from 'lucide-react';
 import { $readSelectionFormat, sameFormat, EMPTY_FORMAT } from '../lib/selectionFormat';
+import { hintFor, SHORTCUTS } from '../lib/shortcuts';
 
 interface Point {
   top: number;
@@ -102,25 +103,29 @@ export function BubbleMenu({ editor }: BubbleMenuProps) {
   if (!pos) return null;
 
   const BUTTONS = [
-    { icon: <Bold size={13} />, fmt: 'bold' as const, active: format.bold, title: 'Bold' },
-    { icon: <Italic size={13} />, fmt: 'italic' as const, active: format.italic, title: 'Italic' },
-    { icon: <Underline size={13} />, fmt: 'underline' as const, active: format.underline, title: 'Underline' },
-    { icon: <Strikethrough size={13} />, fmt: 'strikethrough' as const, active: format.strikethrough, title: 'Strikethrough' },
-    { icon: <Code2 size={13} />, fmt: 'code' as const, active: format.code, title: 'Inline code' },
+    { icon: <Bold size={13} />, fmt: 'bold' as const, active: format.bold, label: 'Bold', title: hintFor(SHORTCUTS.bold) },
+    { icon: <Italic size={13} />, fmt: 'italic' as const, active: format.italic, label: 'Italic', title: hintFor(SHORTCUTS.italic) },
+    { icon: <Underline size={13} />, fmt: 'underline' as const, active: format.underline, label: 'Underline', title: hintFor(SHORTCUTS.underline) },
+    { icon: <Strikethrough size={13} />, fmt: 'strikethrough' as const, active: format.strikethrough, label: 'Strikethrough', title: 'Strikethrough' },
+    { icon: <Code2 size={13} />, fmt: 'code' as const, active: format.code, label: 'Inline code', title: 'Inline code' },
   ];
 
   return createPortal(
     <div
       ref={ref}
+      role="toolbar"
+      aria-label="Text formatting"
       className="fixed z-50 flex items-center gap-0.5 bg-[#1f1f1f] rounded-lg shadow-2xl px-1.5 py-1 -translate-x-1/2 pointer-events-auto"
       style={{ top: pos.top, left: pos.left }}
       onMouseDown={(e) => e.preventDefault()}
     >
-      {BUTTONS.map(({ icon, fmt, active, title }) => (
+      {BUTTONS.map(({ icon, fmt, active, label, title }) => (
         <button
           key={fmt}
           type="button"
           title={title}
+          aria-label={label}
+          aria-pressed={active}
           className={`w-7 h-7 flex items-center justify-center rounded transition-colors
             ${active ? 'bg-white/20 text-white' : 'text-gray-400 hover:text-white hover:bg-white/10'}`}
           onMouseDown={(e) => {
@@ -132,11 +137,13 @@ export function BubbleMenu({ editor }: BubbleMenuProps) {
         </button>
       ))}
 
-      <div className="w-px h-4 bg-white/20 mx-0.5" />
+      <div className="w-px h-4 bg-white/20 mx-0.5" aria-hidden="true" />
 
       <button
         type="button"
         title="Link"
+        aria-label="Link"
+        aria-pressed={format.link}
         className={`w-7 h-7 flex items-center justify-center rounded transition-colors
           ${format.link ? 'bg-white/20 text-white' : 'text-gray-400 hover:text-white hover:bg-white/10'}`}
         onMouseDown={(e) => {
