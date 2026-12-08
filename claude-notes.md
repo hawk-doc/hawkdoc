@@ -13,6 +13,7 @@
 - CronCreate in a cloud session is session-only (dies with the session, 7-day expiry) and has no email/push or timezone options; the local tz is UTC (9:00 IST = `30 3 * * *`).
 
 ## Backlog
+- [ ] (enhancement) HTML export has no styles (bare editor classes) and no `<meta name=viewport>`; consider inlining minimal CSS so the exported file reads well.
 - [ ] (bug/hardening) Add unique index on `LOWER(email)` in schema.sql once safe (see PR #27 risks). Caveat: auth.email.test.ts inserts legacy case-only duplicates directly, so the index would break those tests; needs a guarded DO block + test rework.
 - [ ] (enhancement) Web: no toast system exists; PR #35 added an inline alert in EditorToolbar for upload errors. Consider a shared toast for other silent `console.error` paths.
 - [ ] (enhancement) Consider a Redis-backed rate limiter for multi-instance deployments (`TRUST_PROXY` env now exists, PR #32).
@@ -80,7 +81,8 @@
 - 2026-12-04 | bug | bug/export-download-revoke | https://github.com/hawk-doc/hawkdoc/pull/89 | open, awaiting owner review (lib/download.ts downloadBlob: attached anchor + revoke after 10s, downloadFilename trims; used by PDF/DOCX/MD/HTML exports; test run of the schedule)
 - 2026-12-05 | enhancement | enhancement/table-menu-dark-a11y | https://github.com/hawk-doc/hawkdoc/pull/90 | merged (table action menu: dark: classes, role=toolbar, aria-labels; first TablePlugin tests; #86/#87/#89 merged, #84/#88 still open; test run of the schedule)
 - 2026-12-06 | bug | bug/sidebar-rename-stale-blur | https://github.com/hawk-doc/hawkdoc/pull/91 | merged (editingRef guards commitEdit so a stale blur after Escape/Enter can't commit/double-rename; #90 merged; test run of the schedule)
-- 2026-12-07 | enhancement | enhancement/bubble-menu-a11y | https://github.com/hawk-doc/hawkdoc/pull/92 | open, awaiting owner review (BubbleMenu role=toolbar, aria-label/aria-pressed, shortcut tooltips; #91 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-07 | enhancement | enhancement/bubble-menu-a11y | https://github.com/hawk-doc/hawkdoc/pull/92 | merged (BubbleMenu role=toolbar, aria-label/aria-pressed, shortcut tooltips; #91 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-08 | bug | bug/escape-html-export-title | https://github.com/hawk-doc/hawkdoc/pull/93 | open, awaiting owner review (HTML export title escaped via lib/htmlExport.ts buildHtmlDocument; #92 merged; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -127,3 +129,4 @@
 - 2026-12-05: Plugins with many Lexical calls test easily by vi.mock-ing `lexical`/`@lexical/table` and a fake editor whose registerUpdateListener collects listeners. A dark-mode sweep (`grep -L dark: components/*.tsx`) finds UX gaps. Web tests now 313 on this branch. Setup prompt fired again; push OK, still no durable routine tool.
 - 2026-12-06: Stale-closure bugs (handler runs before re-render) reproduce in jsdom by firing both events inside one `act(() => {...})` batch. Run `npm test --workspace=apps/api` separately: `--workspaces` tails only web. Web tests now 316 on this branch. Setup prompt fired again; push OK, still no durable routine tool (CronCreate is session-only).
 - 2026-12-07: Headless Lexical `text.select()` doesn't copy the node's format onto the RangeSelection; call `.toggleFormat('bold')` on the returned selection to test format-dependent UI. Web tests now 319 on this branch. Setup prompt fired again; push OK, still no durable routine tool (CronCreate is session-only).
+- 2026-12-08: Grep for template-literal HTML built from user text (`${title}` etc.) to find escaping bugs; DOMParser in jsdom is good for round-trip tests. Web tests now 324 on this branch. Setup prompt fired again; push OK, still no durable routine tool (CronCreate is session-only).
