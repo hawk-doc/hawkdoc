@@ -66,6 +66,7 @@ import { preloadPdfExport } from '../lib/pdfExport';
 import { preloadDocxExport } from '../lib/docxExport';
 import { preloadDocxImport } from '../lib/docxImport';
 import { downloadBlob, downloadFilename } from '../lib/download';
+import { buildHtmlDocument } from '../lib/htmlExport';
 
 
 
@@ -310,7 +311,7 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
   const exportHTML = useCallback(() => {
     const root = editor.getRootElement();
     if (!root) return;
-    const html = `<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="UTF-8"><title>${title}</title></head>\n<body>\n${root.innerHTML}\n</body>\n</html>`;
+    const html = buildHtmlDocument(title, root.innerHTML);
     downloadBlob(new Blob([html], { type: 'text/html' }), downloadFilename(title, 'html'));
     setExportOpen(false);
   }, [editor, title]);
