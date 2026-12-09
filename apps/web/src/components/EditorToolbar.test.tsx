@@ -194,3 +194,37 @@ describe('EditorToolbar shortcut hints', () => {
     expect(screen.queryByTitle('Bold (⌘B)')).toBeNull();
   });
 });
+
+describe('EditorToolbar accessibility', () => {
+  it('is a named toolbar whose icon buttons have accessible names', () => {
+    mountToolbar(makeEditor());
+    const toolbar = screen.getByRole('toolbar', { name: 'Editor toolbar' });
+    for (const name of ['Undo', 'Redo', 'Bold', 'Italic', 'Underline', 'Strikethrough', 'Inline code', 'Link', 'Align left', 'Justify', 'Upload image', 'Focus mode']) {
+      expect(toolbar.contains(screen.getByRole('button', { name }))).toBe(true);
+    }
+    // The tooltip still carries the shortcut hint, the name stays plain
+    expect(screen.getByRole('button', { name: 'Bold' }).getAttribute('title')).toMatch(/^Bold \(/);
+  });
+
+  it('announces pressed state on format toggles only', () => {
+    const editor = makeEditor();
+    mountToolbar(editor);
+    seed(editor);
+
+    const bold = () => screen.getByRole('button', { name: 'Bold' });
+    expect(bold().getAttribute('aria-pressed')).toBe('false');
+    // Plain actions are not toggles
+    expect(screen.getByRole('button', { name: 'Align left' }).hasAttribute('aria-pressed')).toBe(false);
+
+    act(() => {
+      editor.update(() => {
+        const node = textNode();
+        node.select(0, node.getTextContentSize());
+        const selection = $getSelection();
+        if ($isRangeSelection(selection)) selection.formatText('bold');
+      }, { discrete: true });
+    });
+
+    expect(bold().getAttribute('aria-pressed')).toBe('true');
+  });
+});

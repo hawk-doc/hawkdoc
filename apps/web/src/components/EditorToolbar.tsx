@@ -369,14 +369,14 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
         onCancel={() => { setLinkDialogOpen(false); editor.focus(); }}
       />
     )}
-    <div className="sticky top-0 z-40 bg-white dark:bg-[#202020] border-b border-[#dadce0] dark:border-[#3c4043]">
+    <div role="toolbar" aria-label="Editor toolbar" className="sticky top-0 z-40 bg-white dark:bg-[#202020] border-b border-[#dadce0] dark:border-[#3c4043]">
       <div className="flex items-center gap-0.5 px-2 py-1 flex-wrap">
         <div className={`${moreOpen ? 'flex w-full flex-wrap items-center gap-0.5' : 'hidden'} lg:contents`}>
         {/* Undo / Redo */}
-        <Btn title={hintFor(SHORTCUTS.undo)} disabled={!canUndo} onMouseDown={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}>
+        <Btn label="Undo" title={hintFor(SHORTCUTS.undo)} disabled={!canUndo} onMouseDown={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}>
           <Undo2 size={16} />
         </Btn>
-        <Btn title={hintFor(SHORTCUTS.redo)} disabled={!canRedo} onMouseDown={() => editor.dispatchCommand(REDO_COMMAND, undefined)}>
+        <Btn label="Redo" title={hintFor(SHORTCUTS.redo)} disabled={!canRedo} onMouseDown={() => editor.dispatchCommand(REDO_COMMAND, undefined)}>
           <Redo2 size={16} />
         </Btn>
 
@@ -501,22 +501,22 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
         <Sep />
 
         {/* Text format */}
-        <Btn title={hintFor(SHORTCUTS.bold)} active={format.bold} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')}>
+        <Btn label="Bold" title={hintFor(SHORTCUTS.bold)} active={format.bold} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')}>
           <Bold size={16} />
         </Btn>
-        <Btn title={hintFor(SHORTCUTS.italic)} active={format.italic} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')}>
+        <Btn label="Italic" title={hintFor(SHORTCUTS.italic)} active={format.italic} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')}>
           <Italic size={16} />
         </Btn>
-        <Btn title={hintFor(SHORTCUTS.underline)} active={format.underline} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'underline')}>
+        <Btn label="Underline" title={hintFor(SHORTCUTS.underline)} active={format.underline} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'underline')}>
           <Underline size={16} />
         </Btn>
-        <Btn title="Strikethrough" active={format.strikethrough} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough')}>
+        <Btn label="Strikethrough" active={format.strikethrough} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough')}>
           <Strikethrough size={16} />
         </Btn>
-        <Btn title="Inline code" active={format.code} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'code')}>
+        <Btn label="Inline code" active={format.code} onMouseDown={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'code')}>
           <Code2 size={16} />
         </Btn>
-        <Btn title="Link" active={format.link} onMouseDown={toggleLink}>
+        <Btn label="Link" active={format.link} onMouseDown={toggleLink}>
           <Link size={16} />
         </Btn>
 
@@ -570,23 +570,23 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
         <Sep />
 
         {/* Alignment */}
-        <Btn title="Align left" onMouseDown={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'left')}>
+        <Btn label="Align left" onMouseDown={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'left')}>
           <AlignLeft size={16} />
         </Btn>
-        <Btn title="Align center" onMouseDown={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'center')}>
+        <Btn label="Align center" onMouseDown={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'center')}>
           <AlignCenter size={16} />
         </Btn>
-        <Btn title="Align right" onMouseDown={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'right')}>
+        <Btn label="Align right" onMouseDown={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'right')}>
           <AlignRight size={16} />
         </Btn>
-        <Btn title="Justify" onMouseDown={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'justify')}>
+        <Btn label="Justify" onMouseDown={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'justify')}>
           <AlignJustify size={16} />
         </Btn>
 
         <Sep />
 
         {/* Image upload */}
-        <Btn title="Upload image" onMouseDown={() => fileInputRef.current?.click()}>
+        <Btn label="Upload image" onMouseDown={() => fileInputRef.current?.click()}>
           <ImagePlus size={16} />
         </Btn>
         <input
@@ -619,7 +619,7 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
         )}
 
         {/* Focus mode */}
-        <Btn title="Focus mode" onMouseDown={onToggleFocusMode}>
+        <Btn label="Focus mode" onMouseDown={onToggleFocusMode}>
           <Maximize2 size={16} />
         </Btn>
 
@@ -772,13 +772,18 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
 
 function Btn({
   children,
+  label,
   title,
   active,
   disabled,
   onMouseDown,
 }: {
   children: React.ReactNode;
+  /** Accessible name; icon-only buttons have no text for screen readers */
+  label: string;
+  /** Tooltip, e.g. with a shortcut hint; defaults to the label */
   title?: string;
+  /** Set only on toggles, so plain actions don't announce a pressed state */
   active?: boolean;
   disabled?: boolean;
   onMouseDown?: () => void;
@@ -786,7 +791,9 @@ function Btn({
   return (
     <button
       type="button"
-      title={title}
+      title={title ?? label}
+      aria-label={label}
+      aria-pressed={active}
       disabled={disabled}
       className={`w-8 h-8 flex items-center justify-center rounded transition-colors ${
       disabled
