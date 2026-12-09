@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `POST /api/auth/login` and `/register` are rate limited per client IP (20 requests per 15 minutes each by default; `AUTH_RATE_LIMIT_MAX` and `AUTH_RATE_LIMIT_WINDOW_SEC`). Over the limit the API answers 429 with a `Retry-After` header. The counter is in memory, per API process
 
 ### Changed
+- The main editor toolbar is announced as an "Editor toolbar", its icon-only buttons (undo/redo, formatting, alignment, image, focus mode) have accessible names, and the Bold/Italic/Underline/Strikethrough/Inline code/Link buttons report whether their format is on (`aria-pressed`)
 - The floating formatting menu that appears over selected text is announced as a "Text formatting" toolbar, each button has a name and reports whether its format is on (`aria-pressed`), and the Bold/Italic/Underline tooltips show their keyboard shortcut like the main toolbar
 - The table action menu (add/delete row and column) follows dark mode instead of showing a white panel, and screen readers announce it as a "Table actions" toolbar with a full name for each button (e.g. "Delete column" instead of "Row"/"Col")
 - The document title stays on one line: Enter moves the cursor into the document body instead of adding a line break, pasted line breaks become spaces, the field resizes to fit when switching to a document with a long title, and screen readers announce it as "Document title"
