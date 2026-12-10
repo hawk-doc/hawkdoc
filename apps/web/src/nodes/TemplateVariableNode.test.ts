@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createEditor, $getRoot, $createParagraphNode, $createTextNode } from 'lexical';
+import { $convertToMarkdownString, TRANSFORMERS } from '@lexical/markdown';
 import { EDITOR_NODES, EDITOR_THEME } from '../constants/editor';
 import { $createTemplateVariableNode, $isTemplateVariableNode } from './TemplateVariableNode';
 
@@ -36,5 +37,16 @@ describe('TemplateVariableNode', () => {
       expect(variable && $isTemplateVariableNode(variable) ? variable.getVariableName() : null)
         .toBe('customer_name');
     });
+  });
+
+  it('keeps the placeholder in the text Lexical reads for copy and word count', () => {
+    const text = editorWithVariable().getEditorState().read(() => $getRoot().getTextContent());
+    expect(text).toBe('Hello {{customer_name}}');
+  });
+
+  it('keeps the placeholder in Markdown export', () => {
+    const md = editorWithVariable().getEditorState()
+      .read(() => $convertToMarkdownString(TRANSFORMERS));
+    expect(md).toBe('Hello {{customer_name}}');
   });
 });

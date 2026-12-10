@@ -59,6 +59,14 @@ export class TemplateVariableNode extends DecoratorNode<ReactNode> {
     return this.__variableName;
   }
 
+  // DecoratorNode's default text content is empty, which made the variable
+  // vanish wherever Lexical reads text: Markdown export and Copy as Markdown,
+  // plain-text clipboard copies and the word count. Keep the placeholder as
+  // the user typed it so it survives as `{{name}}`.
+  getTextContent(): string {
+    return `{{${this.__variableName}}}`;
+  }
+
   decorate(): ReactNode {
     return (
       <span className="template-variable" title={`Variable: ${this.__variableName}`}>
