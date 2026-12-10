@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - HTML export escapes the document title: a title containing `&`, `<` or `</title>` no longer produces a broken file or injects markup into the exported page
+- Template variables no longer vanish from Markdown export, Copy as Markdown, plain-text copies and the word count: `TemplateVariableNode` now reports `{{name}}` as its text content
 - Renaming a document in the sidebar no longer applies a cancelled rename, or sends the same rename twice, when the input loses focus right after Escape or Enter
 - PDF, Markdown and HTML exports no longer risk being cancelled in Firefox and Safari: the download link's object URL was revoked immediately after the click. All four exports (PDF, Word, Markdown, HTML) now share one download helper that keeps the URL alive briefly, and a blank title exports as `document.<ext>` instead of `   .<ext>`
 - Titles saved with line breaks before the title field became single-line now load as one line (line breaks become spaces) in the title field, sidebar and exports, offline and signed in
