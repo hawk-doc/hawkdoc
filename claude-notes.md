@@ -20,6 +20,7 @@
 - [ ] (enhancement, blocked on PR #84) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
 - [ ] (enhancement, after #88) One-off migration/backfill to flatten line breaks in existing `documents.title` rows.
 - [ ] (enhancement) BubbleMenu/EditorToolbar/table-menu toolbars (role=toolbar since #90/#92/#94) lack arrow-key roving focus; buttons act on mousedown only: keyboard users can't activate them with Enter/Space (Btn has no onClick). Needs care not to steal editor selection.
+- [ ] (enhancement) HTML export uses live `root.innerHTML` (contenteditable attrs, decorator wrappers, editor classes); consider $generateHtmlFromNodes + exportDOM on ImageNode/PageBreakNode/TemplateVariableNode.
 - [ ] (enhancement) Table action menu is mouse-only (buttons act on mousedown); add keyboard reachability (follow-up to PR #90) once Lexical selection-on-blur behaviour is verified.
 
 ## History
@@ -82,7 +83,8 @@
 - 2026-12-06 | bug | bug/sidebar-rename-stale-blur | https://github.com/hawk-doc/hawkdoc/pull/91 | merged (editingRef guards commitEdit so a stale blur after Escape/Enter can't commit/double-rename; #90 merged; test run of the schedule)
 - 2026-12-07 | enhancement | enhancement/bubble-menu-a11y | https://github.com/hawk-doc/hawkdoc/pull/92 | merged (BubbleMenu role=toolbar, aria-label/aria-pressed, shortcut tooltips; #91 merged, #84/#88 still open; test run of the schedule)
 - 2026-12-08 | bug | bug/escape-html-export-title | https://github.com/hawk-doc/hawkdoc/pull/93 | merged (HTML export title escaped via lib/htmlExport.ts buildHtmlDocument; #92 merged; test run of the schedule)
-- 2026-12-09 | enhancement | enhancement/editor-toolbar-a11y | https://github.com/hawk-doc/hawkdoc/pull/94 | open, awaiting owner review (EditorToolbar role=toolbar, Btn required label -> aria-label, aria-pressed on format toggles only; #93 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-09 | enhancement | enhancement/editor-toolbar-a11y | https://github.com/hawk-doc/hawkdoc/pull/94 | merged (EditorToolbar role=toolbar, Btn required label -> aria-label, aria-pressed on format toggles only; #93 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-10 | bug | bug/template-variable-text-content | https://github.com/hawk-doc/hawkdoc/pull/95 | open, awaiting owner review (TemplateVariableNode.getTextContent returns `{{name}}` so Markdown export/copy/word count keep variables; #94 merged, #84/#88 still open; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -124,3 +126,4 @@
 - 2026-12-07: Headless Lexical `text.select()` doesn't copy the node's format onto the RangeSelection; call `.toggleFormat('bold')` on the returned selection to test format-dependent UI. Web tests now 319 on this branch.
 - 2026-12-08: Grep for template-literal HTML built from user text (`${title}` etc.) to find escaping bugs; DOMParser in jsdom is good for round-trip tests. Web tests now 324 on this branch.
 - 2026-12-09: Setup prompt fired again (push OK; no durable routine tool — CronCreate is session-only). Wait for `npm ci` with `until [ -x node_modules/.bin/vitest ] && grep -q added log`. Web tests now 326 on this branch.
+- 2026-12-10: Setup prompt fired again (push OK; still no durable routine tool). Custom DecoratorNodes default to empty getTextContent: check new nodes for it (PageBreakNode/ImageNode still ''). Web tests now 328 on this branch.
