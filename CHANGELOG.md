@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The main editor toolbar is announced as an "Editor toolbar", its icon-only buttons (undo/redo, formatting, alignment, image, focus mode) have accessible names, and the Bold/Italic/Underline/Strikethrough/Inline code/Link buttons report whether their format is on (`aria-pressed`)
+- HTML export now includes a viewport meta tag and minimal inline styles (readable width, headings, lists, quotes, code, tables, images, template-variable chips, print), so the exported file reads well on its own and on phones
 - The floating formatting menu that appears over selected text is announced as a "Text formatting" toolbar, each button has a name and reports whether its format is on (`aria-pressed`), and the Bold/Italic/Underline tooltips show their keyboard shortcut like the main toolbar
 - The table action menu (add/delete row and column) follows dark mode instead of showing a white panel, and screen readers announce it as a "Table actions" toolbar with a full name for each button (e.g. "Delete column" instead of "Row"/"Col")
 - The document title stays on one line: Enter moves the cursor into the document body instead of adding a line break, pasted line breaks become spaces, the field resizes to fit when switching to a document with a long title, and screen readers announce it as "Document title"
