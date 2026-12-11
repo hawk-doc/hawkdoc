@@ -84,7 +84,7 @@
 - 2026-12-07 | enhancement | enhancement/bubble-menu-a11y | https://github.com/hawk-doc/hawkdoc/pull/92 | merged (BubbleMenu role=toolbar, aria-label/aria-pressed, shortcut tooltips; #91 merged, #84/#88 still open; test run of the schedule)
 - 2026-12-08 | bug | bug/escape-html-export-title | https://github.com/hawk-doc/hawkdoc/pull/93 | merged (HTML export title escaped via lib/htmlExport.ts buildHtmlDocument; #92 merged; test run of the schedule)
 - 2026-12-09 | enhancement | enhancement/editor-toolbar-a11y | https://github.com/hawk-doc/hawkdoc/pull/94 | merged (EditorToolbar role=toolbar, Btn required label -> aria-label, aria-pressed on format toggles only; #93 merged, #84/#88 still open; test run of the schedule)
-- 2026-12-10 | bug | bug/template-variable-text-content | https://github.com/hawk-doc/hawkdoc/pull/95 | merged (TemplateVariableNode.getTextContent returns `{{name}}` so Markdown export/copy/word count keep variables; #94 merged, #84/#88 still open; test run of the schedule) → merged
+- 2026-12-10 | bug | bug/template-variable-text-content | https://github.com/hawk-doc/hawkdoc/pull/95 | merged (TemplateVariableNode.getTextContent returns `{{name}}` so Markdown export/copy/word count keep variables; #94 merged, #84/#88 still open; test run of the schedule)
 - 2026-12-11 | enhancement | enhancement/html-export-styles | https://github.com/hawk-doc/hawkdoc/pull/96 | open, awaiting owner review (HTML export: viewport meta + inline HTML_EXPORT_STYLES; #95 merged, #84/#88 still open; test run of the schedule)
 
 ## Lessons
