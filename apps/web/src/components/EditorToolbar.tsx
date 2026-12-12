@@ -25,7 +25,7 @@ import {
   INSERT_UNORDERED_LIST_COMMAND,
 } from '@lexical/list';
 import { $getNearestNodeOfType, $insertNodeToNearestRoot } from '@lexical/utils';
-import { $convertToMarkdownString, TRANSFORMERS } from '@lexical/markdown';
+import { $exportMarkdown } from '../lib/markdownExport';
 import { $createImageNode } from '../nodes/ImageNode';
 import { uploadImage } from '../lib/documentApi';
 import { useAuth } from '../context/AuthContext';
@@ -298,7 +298,7 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
   const getMarkdownString = useCallback((): string => {
     let md = '';
     editor.getEditorState().read(() => {
-      md = $convertToMarkdownString(TRANSFORMERS);
+      md = $exportMarkdown();
     });
     return md;
   }, [editor]);
