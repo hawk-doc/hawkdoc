@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The sign-in / sign-up modal is announced as a modal dialog named by its heading, keeps Tab focus inside itself while open, returns focus to what was focused before it opened, and its close button has an accessible name
 
 ### Fixed
+- Markdown export and Copy as Markdown no longer drop images and page breaks: images are written as `![alt](url)` and page breaks as `<div style="page-break-after: always;"></div>`
 - HTML export escapes the document title: a title containing `&`, `<` or `</title>` no longer produces a broken file or injects markup into the exported page
 - Template variables no longer vanish from Markdown export, Copy as Markdown, plain-text copies and the word count: `TemplateVariableNode` now reports `{{name}}` as its text content
 - Renaming a document in the sidebar no longer applies a cancelled rename, or sends the same rename twice, when the input loses focus right after Escape or Enter
