@@ -20,7 +20,7 @@
 - [ ] (enhancement, after #88) One-off migration/backfill to flatten line breaks in existing `documents.title` rows.
 - [ ] (enhancement) BubbleMenu/EditorToolbar/table-menu toolbars (role=toolbar since #90/#92/#94) lack arrow-key roving focus; buttons act on mousedown only: keyboard users can't activate them with Enter/Space (Btn has no onClick). Needs care not to steal editor selection.
 - [ ] (enhancement) HTML export uses live `root.innerHTML` (contenteditable attrs, decorator wrappers, editor classes); consider $generateHtmlFromNodes + exportDOM on ImageNode/PageBreakNode/TemplateVariableNode.
-- [ ] (bug) PageBreakNode/ImageNode getTextContent return '' (see 2026-12-10 lesson); check Markdown export/word count.
+- [ ] (enhancement) Markdown import (paste/.md) has no image/page-break transformers; lib/markdownExport.ts transformers are export-only (regExp never matches).
 - [ ] (enhancement) Table action menu is mouse-only (buttons act on mousedown); add keyboard reachability (follow-up to PR #90) once Lexical selection-on-blur behaviour is verified.
 
 ## History
@@ -85,7 +85,8 @@
 - 2026-12-08 | bug | bug/escape-html-export-title | https://github.com/hawk-doc/hawkdoc/pull/93 | merged (HTML export title escaped via lib/htmlExport.ts buildHtmlDocument; #92 merged; test run of the schedule)
 - 2026-12-09 | enhancement | enhancement/editor-toolbar-a11y | https://github.com/hawk-doc/hawkdoc/pull/94 | merged (EditorToolbar role=toolbar, Btn required label -> aria-label, aria-pressed on format toggles only; #93 merged, #84/#88 still open; test run of the schedule)
 - 2026-12-10 | bug | bug/template-variable-text-content | https://github.com/hawk-doc/hawkdoc/pull/95 | merged (TemplateVariableNode.getTextContent returns `{{name}}` so Markdown export/copy/word count keep variables; #94 merged, #84/#88 still open; test run of the schedule)
-- 2026-12-11 | enhancement | enhancement/html-export-styles | https://github.com/hawk-doc/hawkdoc/pull/96 | open, awaiting owner review (HTML export: viewport meta + inline HTML_EXPORT_STYLES; #95 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-11 | enhancement | enhancement/html-export-styles | https://github.com/hawk-doc/hawkdoc/pull/96 | merged (HTML export: viewport meta + inline HTML_EXPORT_STYLES; #95 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-12 | bug | bug/markdown-export-images | https://github.com/hawk-doc/hawkdoc/pull/97 | open, awaiting owner review (lib/markdownExport.ts: export-only ElementTransformers for ImageNode/PageBreakNode, $exportMarkdown used by toolbar; #96 merged, #84/#88 still open; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -129,3 +130,4 @@
 - 2026-12-09: Setup prompt fired again (push OK; no durable routine tool — CronCreate is session-only). Wait for `npm ci` with `until [ -x node_modules/.bin/vitest ] && grep -q added log`. Web tests now 326 on this branch.
 - 2026-12-10: Setup prompt fired again (push OK; still no durable routine tool). Custom DecoratorNodes default to empty getTextContent: check new nodes for it (PageBreakNode/ImageNode still ''). Web tests now 328 on this branch.
 - 2026-12-11: Setup prompt fired again (push OK). Prettier is NOT configured: `prettier --check` flags existing files, ignore it. htmlExport title test now asserts exact <head> tag list; update it if head changes. Web tests now 329.
+- 2026-12-12: Setup prompt fired again (push OK; no durable routine tool). Markdown export: use `$exportMarkdown()` from lib/markdownExport.ts, not raw TRANSFORMERS; Lexical falls back to getTextContent() for unhandled decorators. Web tests now 335.
