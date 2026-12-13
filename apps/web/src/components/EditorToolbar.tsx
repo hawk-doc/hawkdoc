@@ -786,6 +786,11 @@ function Btn({
   /** Set only on toggles, so plain actions don't announce a pressed state */
   active?: boolean;
   disabled?: boolean;
+  /**
+   * Runs on mousedown for pointers (preventDefault keeps the editor's
+   * selection) and on click for keyboard activation (Enter/Space), which
+   * fires no mousedown.
+   */
   onMouseDown?: () => void;
 }) {
   return (
@@ -805,6 +810,11 @@ function Btn({
       onMouseDown={(e) => {
         e.preventDefault();
         if (!disabled) onMouseDown?.();
+      }}
+      onClick={(e) => {
+        // detail is the click count: 0 means the keyboard activated the
+        // button. Pointer clicks already ran the action on mousedown.
+        if (e.detail === 0 && !disabled) onMouseDown?.();
       }}
     >
       {children}
