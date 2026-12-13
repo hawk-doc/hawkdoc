@@ -18,10 +18,9 @@
 - [ ] (enhancement) Consider a Redis-backed rate limiter for multi-instance deployments (`TRUST_PROXY` env now exists, PR #32).
 - [ ] (enhancement, blocked on PR #84) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
 - [ ] (enhancement, after #88) One-off migration/backfill to flatten line breaks in existing `documents.title` rows.
-- [ ] (enhancement) BubbleMenu/EditorToolbar/table-menu toolbars (role=toolbar since #90/#92/#94) lack arrow-key roving focus; buttons act on mousedown only: keyboard users can't activate them with Enter/Space (Btn has no onClick). Needs care not to steal editor selection.
+- [ ] (enhancement) EditorToolbar Btn is keyboard-activatable since #98 (click with detail===0). Apply the same to BubbleMenu buttons, EditorToolbar's custom buttons (text/highlight color, More options), and the table menu; toolbars still lack arrow-key roving focus.
 - [ ] (enhancement) HTML export uses live `root.innerHTML` (contenteditable attrs, decorator wrappers, editor classes); consider $generateHtmlFromNodes + exportDOM on ImageNode/PageBreakNode/TemplateVariableNode.
 - [ ] (enhancement) Markdown import (paste/.md) has no image/page-break transformers; lib/markdownExport.ts transformers are export-only (regExp never matches).
-- [ ] (enhancement) Table action menu is mouse-only (buttons act on mousedown); add keyboard reachability (follow-up to PR #90) once Lexical selection-on-blur behaviour is verified.
 
 ## History
 - 2026-09-30 | bug | bug/case-insensitive-email | https://github.com/hawk-doc/hawkdoc/pull/27 | open, awaiting owner review (first run with memory; recent history: #23 enhancement/tests, #24-26 features)
@@ -86,7 +85,8 @@
 - 2026-12-09 | enhancement | enhancement/editor-toolbar-a11y | https://github.com/hawk-doc/hawkdoc/pull/94 | merged (EditorToolbar role=toolbar, Btn required label -> aria-label, aria-pressed on format toggles only; #93 merged, #84/#88 still open; test run of the schedule)
 - 2026-12-10 | bug | bug/template-variable-text-content | https://github.com/hawk-doc/hawkdoc/pull/95 | merged (TemplateVariableNode.getTextContent returns `{{name}}` so Markdown export/copy/word count keep variables; #94 merged, #84/#88 still open; test run of the schedule)
 - 2026-12-11 | enhancement | enhancement/html-export-styles | https://github.com/hawk-doc/hawkdoc/pull/96 | merged (HTML export: viewport meta + inline HTML_EXPORT_STYLES; #95 merged, #84/#88 still open; test run of the schedule)
-- 2026-12-12 | bug | bug/markdown-export-images | https://github.com/hawk-doc/hawkdoc/pull/97 | open, awaiting owner review (lib/markdownExport.ts: export-only ElementTransformers for ImageNode/PageBreakNode, $exportMarkdown used by toolbar; #96 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-12 | bug | bug/markdown-export-images | https://github.com/hawk-doc/hawkdoc/pull/97 | merged (lib/markdownExport.ts: export-only ElementTransformers for ImageNode/PageBreakNode, $exportMarkdown used by toolbar; #96 merged, #84/#88 still open; test run of the schedule)
+- 2026-12-13 | enhancement | enhancement/toolbar-keyboard-activation | https://github.com/hawk-doc/hawkdoc/pull/98 | open, awaiting owner review (EditorToolbar Btn: onClick with detail===0 runs action for Enter/Space; #97 merged, #84/#88 still open; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -131,3 +131,4 @@
 - 2026-12-10: Setup prompt fired again (push OK; still no durable routine tool). Custom DecoratorNodes default to empty getTextContent: check new nodes for it (PageBreakNode/ImageNode still ''). Web tests now 328 on this branch.
 - 2026-12-11: Setup prompt fired again (push OK). Prettier is NOT configured: `prettier --check` flags existing files, ignore it. htmlExport title test now asserts exact <head> tag list; update it if head changes. Web tests now 329.
 - 2026-12-12: Setup prompt fired again (push OK; no durable routine tool). Markdown export: use `$exportMarkdown()` from lib/markdownExport.ts, not raw TRANSFORMERS; Lexical falls back to getTextContent() for unhandled decorators. Web tests now 335.
+- 2026-12-13: Setup prompt fired again (push OK; did not create a duplicate routine). Keyboard activation = click with `detail===0`; fireEvent.click(el,{detail:0}) tests it, and `vi.spyOn(editor,'dispatchCommand')` checks toolbar actions. Web tests now 339.
