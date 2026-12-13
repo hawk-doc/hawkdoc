@@ -10,6 +10,8 @@ import {
   $createParagraphNode,
   $createTextNode,
   $isTextNode,
+  FORMAT_TEXT_COMMAND,
+  UNDO_COMMAND,
   type LexicalEditor,
 } from 'lexical';
 import { $createHeadingNode } from '@lexical/rich-text';
@@ -226,5 +228,50 @@ describe('EditorToolbar accessibility', () => {
     });
 
     expect(bold().getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('EditorToolbar button activation', () => {
+  it('runs the action when the keyboard activates a button', () => {
+    const editor = makeEditor();
+    mountToolbar(editor);
+    const dispatch = vi.spyOn(editor, 'dispatchCommand');
+
+    // Enter/Space on a focused button fires a click with detail 0 and no mousedown
+    fireEvent.click(screen.getByRole('button', { name: 'Bold' }), { detail: 0 });
+
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(FORMAT_TEXT_COMMAND, 'bold');
+  });
+
+  it('runs the action once for a pointer press', () => {
+    const editor = makeEditor();
+    mountToolbar(editor);
+    const dispatch = vi.spyOn(editor, 'dispatchCommand');
+    const bold = screen.getByRole('button', { name: 'Bold' });
+
+    fireEvent.mouseDown(bold);
+    fireEvent.click(bold, { detail: 1 });
+
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(FORMAT_TEXT_COMMAND, 'bold');
+  });
+
+  it('keeps the editor selection on pointer press', () => {
+    mountToolbar(makeEditor());
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    screen.getByRole('button', { name: 'Italic' }).dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('ignores keyboard activation of a disabled button', () => {
+    const editor = makeEditor();
+    mountToolbar(editor);
+    const dispatch = vi.spyOn(editor, 'dispatchCommand');
+
+    // Nothing to undo yet, so Undo is disabled
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }), { detail: 0 });
+
+    expect(dispatch).not.toHaveBeenCalledWith(UNDO_COMMAND, undefined);
   });
 });
