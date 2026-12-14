@@ -3,7 +3,6 @@ import { Minimize2 } from 'lucide-react';
 import {
   $getSelection,
   $isRangeSelection,
-  $isTextNode,
   type LexicalEditor,
 } from 'lexical';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
@@ -23,7 +22,7 @@ import { SlashCommandMenu } from './SlashCommandMenu';
 import { BubbleMenu } from './BubbleMenu';
 import { CodeBlockPlugin } from './CodeBlockPlugin';
 import type { CollabStatus } from './CollaborationPlugin';
-import { $createTemplateVariableNode } from '../nodes/TemplateVariableNode';
+import { $replaceTemplateVariableBeforeCaret, templateVariableEndingAt } from '../lib/templateVariables';
 import { TablePlugin } from './TablePlugin';
 import { FindReplacePlugin } from './FindReplacePlugin';
 import { DocumentStats } from './DocumentStats';
@@ -36,7 +35,7 @@ import { importDocx } from '../lib/docxImport';
 import { VersionHistoryPanel } from './VersionHistoryPanel';
 import { restoreEditorState } from '../lib/versions/restore';
 import { preloadVersionHistory, saveRecoveryPoint } from '../lib/versionApi';
-import { TEMPLATE_VAR_REGEX, EDITOR_THEME, EDITOR_NODES, MAX_TITLE_LENGTH } from '../constants/editor';
+import { EDITOR_THEME, EDITOR_NODES, MAX_TITLE_LENGTH } from '../constants/editor';
 import { SHORTCUTS, matches } from '../lib/shortcuts';
 import type { SlashMenuState } from '../interfaces';
 import type { SerializedEditorState } from 'lexical';
@@ -65,26 +64,12 @@ function SlashAndVariablePlugin({
         const offset = anchor.offset;
         const textBefore = text.slice(0, offset);
 
-        const varMatch = textBefore.match(/\{\{([a-zA-Z_][a-zA-Z0-9_]*)$/);
-        if (!varMatch && TEMPLATE_VAR_REGEX.test(textBefore)) {
-          const fullMatch = textBefore.match(/\{\{([a-zA-Z_][a-zA-Z0-9_]*)\}\}$/);
-          if (fullMatch) {
-            const varName = fullMatch[1];
-            editor.update(() => {
-              const sel = $getSelection();
-              if (!$isRangeSelection(sel)) return;
-              const anchorNode = sel.anchor.getNode();
-              if (!$isTextNode(anchorNode)) return;
-              const nodeText = anchorNode.getTextContent();
-              const matchIndex = nodeText.lastIndexOf(`{{${varName}}}`);
-              if (matchIndex !== -1) {
-                anchorNode.spliceText(matchIndex, varName.length + 4, '');
-                const varNode = $createTemplateVariableNode(varName);
-                sel.insertNodes([varNode]);
-              }
-            });
-            return;
-          }
+        if (templateVariableEndingAt(textBefore) !== null) {
+          editor.update(() => {
+            const sel = $getSelection();
+            if ($isRangeSelection(sel)) $replaceTemplateVariableBeforeCaret(sel);
+          });
+          return;
         }
 
         const slashIndex = textBefore.lastIndexOf('/');
