@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { InputDialog } from './InputDialog';
 import {
@@ -19,6 +19,24 @@ interface Point {
 
 interface BubbleMenuProps {
   editor: LexicalEditor;
+}
+
+/**
+ * Handlers that run `action` once per activation. Pointers run it on
+ * mousedown (preventDefault keeps the editor's text selection); the keyboard
+ * (Enter/Space on a focused button) fires no mousedown, only a click whose
+ * `detail` (click count) is 0, so that click runs it instead.
+ */
+function activation(action: () => void) {
+  return {
+    onMouseDown: (e: ReactMouseEvent) => {
+      e.preventDefault();
+      action();
+    },
+    onClick: (e: ReactMouseEvent) => {
+      if (e.detail === 0) action();
+    },
+  };
 }
 
 export function BubbleMenu({ editor }: BubbleMenuProps) {
@@ -128,10 +146,7 @@ export function BubbleMenu({ editor }: BubbleMenuProps) {
           aria-pressed={active}
           className={`w-7 h-7 flex items-center justify-center rounded transition-colors
             ${active ? 'bg-white/20 text-white' : 'text-gray-400 hover:text-white hover:bg-white/10'}`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            editor.dispatchCommand(FORMAT_TEXT_COMMAND, fmt);
-          }}
+          {...activation(() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, fmt))}
         >
           {icon}
         </button>
@@ -146,10 +161,7 @@ export function BubbleMenu({ editor }: BubbleMenuProps) {
         aria-pressed={format.link}
         className={`w-7 h-7 flex items-center justify-center rounded transition-colors
           ${format.link ? 'bg-white/20 text-white' : 'text-gray-400 hover:text-white hover:bg-white/10'}`}
-        onMouseDown={(e) => {
-          e.preventDefault();
-          toggleLink();
-        }}
+        {...activation(toggleLink)}
       >
         <Link size={13} />
       </button>
