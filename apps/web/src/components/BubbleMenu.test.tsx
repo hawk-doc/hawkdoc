@@ -1,6 +1,13 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { $createParagraphNode, $createTextNode, $getRoot, createEditor, type LexicalEditor } from 'lexical';
+import {
+  $createParagraphNode,
+  $createTextNode,
+  $getRoot,
+  createEditor,
+  FORMAT_TEXT_COMMAND,
+  type LexicalEditor,
+} from 'lexical';
 import { LinkNode } from '@lexical/link';
 import { BubbleMenu } from './BubbleMenu';
 
@@ -134,5 +141,33 @@ describe('BubbleMenu accessibility', () => {
     render(<BubbleMenu editor={editor} />);
     act(() => selectText(editor));
     expect(screen.getByRole('button', { name: 'Bold' }).title).toMatch(/^Bold \(.+B\)$/);
+  });
+
+  it('runs a format action when activated from the keyboard', () => {
+    render(<BubbleMenu editor={editor} />);
+    act(() => selectText(editor));
+    const dispatch = vi.spyOn(editor, 'dispatchCommand');
+    // Enter/Space on a focused button fires only a click with detail 0.
+    fireEvent.click(screen.getByRole('button', { name: 'Italic' }), { detail: 0 });
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(FORMAT_TEXT_COMMAND, 'italic');
+  });
+
+  it('runs a format action once for a pointer click', () => {
+    render(<BubbleMenu editor={editor} />);
+    act(() => selectText(editor));
+    const dispatch = vi.spyOn(editor, 'dispatchCommand');
+    const bold = screen.getByRole('button', { name: 'Bold' });
+    fireEvent.mouseDown(bold);
+    fireEvent.click(bold, { detail: 1 });
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(FORMAT_TEXT_COMMAND, 'bold');
+  });
+
+  it('opens the link dialog when Link is activated from the keyboard', () => {
+    render(<BubbleMenu editor={editor} />);
+    act(() => selectText(editor));
+    fireEvent.click(screen.getByRole('button', { name: 'Link' }), { detail: 0 });
+    expect(screen.getByRole('dialog', { name: 'Insert link' })).toBeTruthy();
   });
 });
