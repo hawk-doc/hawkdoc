@@ -21,6 +21,7 @@
 - [ ] (enhancement) EditorToolbar Btn is keyboard-activatable since #98 (click with detail===0). Apply the same to EditorToolbar's custom buttons (BubbleMenu done in #100; remaining: text/highlight color, More options), and the table menu; toolbars still lack arrow-key roving focus.
 - [ ] (enhancement) HTML export uses live `root.innerHTML` (contenteditable attrs, decorator wrappers, editor classes); consider $generateHtmlFromNodes + exportDOM on ImageNode/PageBreakNode/TemplateVariableNode.
 - [ ] (enhancement) Pasted/imported raw `{{name}}` placeholders stay plain text (only the one before the caret converts); consider a TextNode transform or a "convert all" pass using lib/templateVariables.ts.
+- [ ] (bug) PDF export (DocumentPDF.tsx): horizontalrule skipped, nested lists flattened into parent item text, ordered lists print `•` not numbers.
 - [ ] (enhancement) Markdown import (paste/.md) has no image/page-break transformers; lib/markdownExport.ts transformers are export-only (regExp never matches).
 
 ## History
@@ -89,7 +90,8 @@
 - 2026-12-12 | bug | bug/markdown-export-images | https://github.com/hawk-doc/hawkdoc/pull/97 | merged (lib/markdownExport.ts: export-only ElementTransformers for ImageNode/PageBreakNode, $exportMarkdown used by toolbar; #96 merged, #84/#88 still open; test run of the schedule)
 - 2026-12-13 | enhancement | enhancement/toolbar-keyboard-activation | https://github.com/hawk-doc/hawkdoc/pull/98 | open, awaiting owner review (EditorToolbar Btn: onClick with detail===0 runs action for Enter/Space; #97 merged, #84/#88 still open; test run of the schedule)
 - 2026-12-14 | bug | bug/template-variable-caret-match | https://github.com/hawk-doc/hawkdoc/pull/99 | merged (template var conversion splits out the `{{x}}` ending at the caret instead of lastIndexOf; lib/templateVariables.ts; #98 still open; test run of the schedule)
-- 2026-12-15 | enhancement | enhancement/bubble-menu-keyboard-activation | https://github.com/hawk-doc/hawkdoc/pull/100 | open, awaiting owner review (BubbleMenu activation() helper: mousedown + click detail===0; #99 merged, #98/#84/#88 still open; test run of the schedule)
+- 2026-12-15 | enhancement | enhancement/bubble-menu-keyboard-activation | https://github.com/hawk-doc/hawkdoc/pull/100 | merged (BubbleMenu activation() helper: mousedown + click detail===0; #99 merged, #98/#84/#88 still open; test run of the schedule)
+- 2026-12-16 | bug | bug/pdf-export-code-blocks | https://github.com/hawk-doc/hawkdoc/pull/101 | open, awaiting owner review (DocumentPDF: code blocks rendered in Courier box, linebreak -> \n, any node `text` used; first DocumentPDF tests; #100 merged, #98/#84/#88 still open; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -137,3 +139,4 @@
 - 2026-12-13: Setup prompt fired again (push OK; did not create a duplicate routine). Keyboard activation = click with `detail===0`; fireEvent.click(el,{detail:0}) tests it, and `vi.spyOn(editor,'dispatchCommand')` checks toolbar actions. Web tests now 339.
 - 2026-12-14: Setup prompt fired again (push OK; no duplicate routine created). Editor.tsx inline logic: extract to lib/ helpers taking a RangeSelection and test with bare createEditor + `textNode.select(o,o)`. `splitText(0,n)` omits the empty leading part. Web tests now 340.
 - 2026-12-15: Setup prompt fired again (push OK; no duplicate routine created). Spread a shared handler object (`{...activation(fn)}`) to give buttons both mousedown and keyboard-click activation. Web tests now 343.
+- 2026-12-16: Setup prompt fired again (push OK; no duplicate routine created). Compare exporters (DocumentPDF vs lib/docx/model.ts) for node-type gaps. DocumentPDF tests: vi.mock('@react-pdf/renderer') with string components, call DocumentPDF(props) and walk the element tree. Web tests now 347.
