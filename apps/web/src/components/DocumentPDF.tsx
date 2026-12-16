@@ -42,6 +42,14 @@ const styles = StyleSheet.create({
   paragraph: {
     marginBottom: 6,
   },
+  code: {
+    fontFamily: 'Courier',
+    fontSize: 10,
+    lineHeight: 1.4,
+    backgroundColor: '#f6f6f4',
+    padding: '6pt 8pt',
+    marginVertical: 6,
+  },
   table: {
     display: 'flex',
     flexDirection: 'column',
@@ -99,7 +107,10 @@ export interface EditorRoot {
 }
 
 function extractText(node: Node): string {
-  if (node.type === 'text') return node.text ?? '';
+  // Plain text, code-highlight tokens and tabs all serialise their own text
+  if (typeof node.text === 'string') return node.text;
+  // Shift+Enter in prose, and every line end inside a code block
+  if (node.type === 'linebreak') return '\n';
   if (node.type === 'template-variable') return `{{${node.variableName ?? ''}}}`;
   if (node.children) return node.children.map(extractText).join('');
   return '';
@@ -156,6 +167,8 @@ function renderNode(node: Node, index: number): React.ReactElement | null {
       return <Text key={index} style={styles.paragraph}>{text}</Text>;
     case 'listitem':
       return <Text key={index} style={styles.paragraph}>• {text}</Text>;
+    case 'code':
+      return <Text key={index} style={styles.code}>{text}</Text>;
     case 'quote':
       return (
         <View key={index} style={{ borderLeft: '3pt solid #ccc', paddingLeft: 8, marginVertical: 4 }}>
