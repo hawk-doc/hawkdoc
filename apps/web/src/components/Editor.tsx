@@ -22,7 +22,11 @@ import { SlashCommandMenu } from './SlashCommandMenu';
 import { BubbleMenu } from './BubbleMenu';
 import { CodeBlockPlugin } from './CodeBlockPlugin';
 import type { CollabStatus } from './CollaborationPlugin';
-import { $replaceTemplateVariableBeforeCaret, templateVariableEndingAt } from '../lib/templateVariables';
+import {
+  $replaceTemplateVariableBeforeCaret,
+  registerPastedTemplateVariables,
+  templateVariableEndingAt,
+} from '../lib/templateVariables';
 import { TablePlugin } from './TablePlugin';
 import { FindReplacePlugin } from './FindReplacePlugin';
 import { DocumentStats } from './DocumentStats';
@@ -93,6 +97,12 @@ function SlashAndVariablePlugin({
       });
     });
   }, [editor, onSlashMenu]);
+
+  // Pasted text can hold any number of complete `{{name}}` placeholders, none
+  // of them at the caret, so convert every one in the pasted text nodes.
+  useEffect(() => {
+    return registerPastedTemplateVariables(editor);
+  }, [editor]);
 
   return null;
 }
