@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The sign-in / sign-up modal is announced as a modal dialog named by its heading, keeps Tab focus inside itself while open, returns focus to what was focused before it opened, and its close button has an accessible name
 
 ### Fixed
+- PDF export keeps list structure: ordered lists print their numbers (from the list's start number) instead of bullets, check lists print `[x]`/`[ ]`, nested list items get their own indented lines instead of being merged into the parent item's text, and dividers are drawn instead of dropped
 - PDF export no longer drops code blocks (they now print in a monospaced box) or loses line breaks: Shift+Enter breaks in paragraphs, lists, quotes and table cells, and the lines of a code block, are kept instead of being run together
 - Typing `{{name}}` turns the placeholder you just typed into a variable chip, with the cursor after it. Before, when the same raw `{{name}}` also appeared later in the paragraph (pasted or imported text), that later one was removed instead and the chip was dropped at the cursor beside the typed text, which stayed as plain text
 - Markdown export and Copy as Markdown no longer drop images and page breaks: images are written as `![alt](url)` and page breaks as `<div style="page-break-after: always;"></div>`
