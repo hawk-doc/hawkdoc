@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `POST /api/auth/login` and `/register` are rate limited per client IP (20 requests per 15 minutes each by default; `AUTH_RATE_LIMIT_MAX` and `AUTH_RATE_LIMIT_WINDOW_SEC`). Over the limit the API answers 429 with a `Retry-After` header. The counter is in memory, per API process
 
 ### Changed
+- Typing `---`, `***` or `___` followed by a space on an empty line now inserts a divider, as the slash menu's Divider shortcut promised (it used to stay as plain text). Markdown export and "Copy as Markdown" keep dividers as `***` instead of dropping them to a blank line
 - The floating formatting menu over selected text works from the keyboard: Enter or Space on a focused button (Bold, Italic, Underline, Strikethrough, Inline code, Link) now applies the format or opens the link dialog, instead of doing nothing
 - The main editor toolbar is announced as an "Editor toolbar", its icon-only buttons (undo/redo, formatting, alignment, image, focus mode) have accessible names, and the Bold/Italic/Underline/Strikethrough/Inline code/Link buttons report whether their format is on (`aria-pressed`)
 - HTML export now includes a viewport meta tag and minimal inline styles (readable width, headings, lists, quotes, code, tables, images, template-variable chips, print), so the exported file reads well on its own and on phones
