@@ -22,7 +22,7 @@
 - [ ] (enhancement) HTML export uses live `root.innerHTML` (contenteditable attrs, decorator wrappers, editor classes); consider $generateHtmlFromNodes + exportDOM on ImageNode/PageBreakNode/TemplateVariableNode.
 - [ ] (enhancement) DOCX/Markdown import still leave raw `{{name}}` as text; reuse `$replaceTemplateVariablesInNodes` from lib/templateVariables.ts (PR #102) after import.
 - [ ] (bug) PDF export (DocumentPDF.tsx): text formatting (bold/italic/links) ignored, headings/quotes/table cells flatten inline nodes to plain text; quote uses inline style object.
-- [ ] (enhancement) Markdown import (paste/.md) has no image/page-break transformers; lib/markdownExport.ts transformers are export-only (regExp never matches).
+- [ ] (enhancement) There is NO Markdown import (paste/.md file) at all; a `.md` import via $convertFromMarkdownString + MARKDOWN_SHORTCUT_TRANSFORMERS (+ image transformer with real regExp) would be a feature.
 
 ## History
 - 2026-09-30 | bug | bug/case-insensitive-email | https://github.com/hawk-doc/hawkdoc/pull/27 | open, awaiting owner review (first run with memory; recent history: #23 enhancement/tests, #24-26 features)
@@ -58,13 +58,8 @@
 - 2026-11-09 | bug | bug/trim-version-label | https://github.com/hawk-doc/hawkdoc/pull/65 | open, awaiting owner review (version label trimmed before max-length check; test run of the schedule)
 - 2026-11-10 | enhancement | enhancement/api-security-headers | https://github.com/hawk-doc/hawkdoc/pull/66 | open, awaiting owner review (nosniff on all API responses, X-Powered-By disabled; test run of the schedule)
 - 2026-11-11 | bug | bug/find-replace-advance | https://github.com/hawk-doc/hawkdoc/pull/67 | open, awaiting owner review (Replace advances past replaced hit; listener skips selection-only updates instead of NAVIGATE_TAG; test run of the schedule)
-- 2026-11-12 | enhancement | enhancement/code-block-copy-feedback | https://github.com/hawk-doc/hawkdoc/pull/68 | open, awaiting owner review (code block Copy shows 'Copy failed', single restartable timer, cleanup on unmount; test run of the schedule)
 - 2026-11-13 | bug | bug/bubble-menu-scroll | https://github.com/hawk-doc/hawkdoc/pull/69 | open, awaiting owner review (BubbleMenu repositions on scroll/resize via rAF; first BubbleMenu tests; test run of the schedule)
-- 2026-11-14 | enhancement | enhancement/code-header-tailwind | https://github.com/hawk-doc/hawkdoc/pull/70 | open, awaiting owner review (CodeHeader inline styles -> Tailwind arbitrary classes; CodeHeader tests; test run of the schedule)
 - 2026-11-15 | bug | bug/slash-menu-swallows-keys | https://github.com/hawk-doc/hawkdoc/pull/71 | open, awaiting owner review (key handlers registered only while commands match; first SlashCommandMenu tests; test run of the schedule)
-- 2026-11-16 | enhancement | enhancement/slash-menu-scroll-wrap | https://github.com/hawk-doc/hawkdoc/pull/72 | open, awaiting owner review (slash menu: selection scrolls into view, arrows wrap, menu's own scroll no longer closes it, arrows preventDefault; #71 merged; test run of the schedule)
-- 2026-11-17 | bug | bug/ime-enter-submits | https://github.com/hawk-doc/hawkdoc/pull/73 | open, awaiting owner review (Enter/Escape ignored during IME composition in InputDialog, Sidebar rename, Find/Replace; lib/keyboard.ts isComposingKey; #72 merged; test run of the schedule)
-- 2026-11-18 | enhancement | enhancement/theme-storage-os-sync | https://github.com/hawk-doc/hawkdoc/pull/74 | open, awaiting owner review (useTheme follows OS until toggled, saves only on toggle, storage guarded; test run of the schedule)
 - 2026-11-20 | bug | bug/image-delete-node-selection | https://github.com/hawk-doc/hawkdoc/pull/75 | open, awaiting owner review (useDeleteOnSelection checks NodeSelection, removes all selected nodes, preventDefault; no 11-19 run found; test run of the schedule)
 - 2026-11-21 | enhancement | enhancement/prepaint-theme | https://github.com/hawk-doc/hawkdoc/pull/76 | open, awaiting owner review (inline pre-paint theme script in index.html mirrors useTheme; test runs the script; test run of the schedule)
 - 2026-11-22 | bug | bug/image-error-state | https://github.com/hawk-doc/hawkdoc/pull/77 | open, awaiting owner review (ImageNode broken state via React state + Tailwind, clears on load; first ImageNode tests; test run of the schedule)
@@ -95,6 +90,8 @@
 - 2026-12-17 | enhancement | enhancement/paste-template-variables | https://github.com/hawk-doc/hawkdoc/pull/102 | open, awaiting owner review (registerPastedTemplateVariables: update listener on 'paste' tag converts all {{x}} in dirty text leaves; code/inline code skipped; #101 merged, #98/#84/#88 still open; test run of the schedule)
 - 2026-12-18 | bug | bug/pdf-export-lists-hr | https://github.com/hawk-doc/hawkdoc/pull/103 | open, awaiting owner review (DocumentPDF: ordered numbers from start, [x]/[ ] check lists, nested items indented on own lines, dividers drawn; #98/#102/#84/#88 still open; test run of the schedule)
 
+- 2026-12-19 | enhancement | enhancement/divider-markdown-shortcut | https://github.com/hawk-doc/hawkdoc/pull/104 | open, awaiting owner review (HORIZONTAL_RULE_TRANSFORMER: ---/***/___ + space -> divider, export `***`; MARKDOWN_SHORTCUT_TRANSFORMERS used by Editor; #98/#102/#103/#84/#88 still open; test run of the schedule)
+
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
 - Don't read the huge `list_pull_requests` output directly; it is persisted to a file — parse with python for number/head/title.
@@ -109,12 +106,7 @@
 - 2026-11-08: Unused imports in new test files fail api typecheck (TS6133): run it before committing. Ideas left: other `z.string().min(1)` fields validated before trim.
 - 2026-11-09: Don't `git checkout -B` a placeholder branch name then rename: push only once, after naming. validate-before-trim sweep of api zod strings is now complete.
 - 2026-11-11: Web components with untested logic (FindReplacePlugin, SlashCommandMenu, BubbleMenu) are a good bug source. Component exports other than components fail lint (react-refresh): put helpers in `lib/`. Lexical merges tags of batched updates, so don't use tags to skip updates; jsdom needs `Element.prototype.scrollIntoView` stubbed.
-- 2026-11-12: CodeBlockPlugin CopyButton now tested; jsdom has no jest-dom matchers — compare `textContent`. Ideas left: CodeHeader inline styles -> Tailwind; SlashCommandMenu/BubbleMenu untested.
 - 2026-11-13: Lexical components can be tested with a bare `createEditor()` (no root element) + mocked `window.getSelection`; `{ discrete: true }` updates fire listeners synchronously. Verify new tests fail by `git stash push <file>`.
-- 2026-11-14: Remaining non-Tailwind `style=` uses in web are dynamic (positions, CSS vars, font previews) or react-pdf: leave them. Verify Tailwind arbitrary classes by grepping `apps/web/dist/assets/*.css` after build. Web tests now 253.
-- 2026-11-16: Web tsconfig lib < ES2022: no `Array.prototype.at` in tests. vitest `mock.contexts` gives `this` of each call. Web tests now 258 on this branch.
-- 2026-11-17: fireEvent.keyDown accepts `isComposing`/`keyCode` in jsdom. Web tests now 260 on this branch.
-- 2026-11-18: Test setup's matchMedia stub is static: override `window.matchMedia` per test and restore it. Web tests now 265 on this branch.
 - 2026-11-20: Hooks using `useLexicalComposerContext` can be tested with `vi.mock('@lexical/react/LexicalComposerContext')` + `renderHook`; dispatch key commands inside `editor.update(..., {discrete:true})`. Web tests now 273 on this branch.
 - 2026-11-21: index.html inline scripts can be tested by reading the file with node:fs and running the script via `new Function`. Web tests now 274 on this branch.
 - 2026-11-22: DecoratorNode components test well via `editor.update(() => $createXNode().decorate(editor), {discrete:true})` + render, mocking `useLexicalNodeSelection`. Web tests now 276 on this branch.
@@ -144,3 +136,4 @@
 - 2026-12-16: Setup prompt fired again (push OK; no duplicate routine created). Compare exporters (DocumentPDF vs lib/docx/model.ts) for node-type gaps. DocumentPDF tests: vi.mock('@react-pdf/renderer') with string components, call DocumentPDF(props) and walk the element tree. Web tests now 347.
 - 2026-12-17: Setup prompt fired again (push OK; no duplicate routine created). Lexical rich-text paste updates carry tag 'paste'; test listeners with a headless editor + `{discrete:true, tag:'paste'}` then `await Promise.resolve()` for the follow-up update. Web tests now 359.
 - 2026-12-18: Setup prompt fired again (push OK; no duplicate routine created). `git push --dry-run` prints `[new branch]` but creates nothing. Type test fixtures as `EditorRoot['root']['children'][number]`, not `object`. Web tests now 351.
+- 2026-12-19: Setup prompt fired again (push OK; no duplicate routine created). Markdown shortcuts test headlessly with real `registerMarkdownShortcuts`: set text+caret in one discrete update, append ' ' in a second, then `await Promise.resolve()`. Lexical 0.17 export separates blocks with blank lines. Check slash-menu `shortcut:` hints actually work. Web tests now 352.
