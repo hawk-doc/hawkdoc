@@ -1,4 +1,9 @@
 import { $convertToMarkdownString, TRANSFORMERS, type ElementTransformer, type Transformer } from '@lexical/markdown';
+import {
+  $createHorizontalRuleNode,
+  $isHorizontalRuleNode,
+  HorizontalRuleNode,
+} from '@lexical/react/LexicalHorizontalRuleNode';
 import { $isImageNode, ImageNode } from '../nodes/ImageNode';
 import { $isPageBreakNode, PageBreakNode } from '../nodes/PageBreakNode';
 
@@ -41,10 +46,43 @@ export const PAGE_BREAK_EXPORT_TRANSFORMER: ElementTransformer = {
   type: 'element',
 };
 
+// `***` rather than `---`: if blocks ever end up on adjacent lines (e.g. a
+// tool that collapses blank lines), `---` under a paragraph line would turn
+// that paragraph into a setext <h2>, while `***` stays a thematic break.
+export const HORIZONTAL_RULE_MARKDOWN = '***';
+
+/**
+ * Divider: typing `---`, `***` or `___` followed by a space on an empty line
+ * inserts a horizontal rule (as advertised in the slash menu), and dividers
+ * are exported as a Markdown thematic break instead of a blank line.
+ */
+export const HORIZONTAL_RULE_TRANSFORMER: ElementTransformer = {
+  dependencies: [HorizontalRuleNode],
+  export: (node) => ($isHorizontalRuleNode(node) ? HORIZONTAL_RULE_MARKDOWN : null),
+  regExp: /^(---|\*\*\*|___)\s?$/,
+  replace: (parentNode, _children, _match, isImport) => {
+    const rule = $createHorizontalRuleNode();
+    if (isImport || parentNode.getNextSibling() !== null) {
+      parentNode.replace(rule);
+    } else {
+      // Last block: keep an empty paragraph after the rule to type into.
+      parentNode.insertBefore(rule);
+    }
+    rule.selectNext();
+  },
+  type: 'element',
+};
+
+/** Transformers for Markdown typing shortcuts in the editor. */
+export const MARKDOWN_SHORTCUT_TRANSFORMERS: Transformer[] = [
+  HORIZONTAL_RULE_TRANSFORMER,
+  ...TRANSFORMERS,
+];
+
 export const MARKDOWN_EXPORT_TRANSFORMERS: Transformer[] = [
   IMAGE_EXPORT_TRANSFORMER,
   PAGE_BREAK_EXPORT_TRANSFORMER,
-  ...TRANSFORMERS,
+  ...MARKDOWN_SHORTCUT_TRANSFORMERS,
 ];
 
 /** Must be called inside `editor.read()` / `editorState.read()`. */

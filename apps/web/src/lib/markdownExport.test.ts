@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { createEditor, $getRoot, $createParagraphNode, $createTextNode, type LexicalNode } from 'lexical';
 import { $createHeadingNode } from '@lexical/rich-text';
+import { $convertFromMarkdownString, registerMarkdownShortcuts } from '@lexical/markdown';
+import { $createHorizontalRuleNode, $isHorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
 import { EDITOR_NODES, EDITOR_THEME } from '../constants/editor';
 import { $createImageNode } from '../nodes/ImageNode';
 import { $createPageBreakNode } from '../nodes/PageBreakNode';
@@ -9,16 +11,22 @@ import {
   $exportMarkdown,
   escapeMarkdownAlt,
   formatMarkdownDestination,
+  HORIZONTAL_RULE_MARKDOWN,
+  MARKDOWN_SHORTCUT_TRANSFORMERS,
   PAGE_BREAK_MARKDOWN,
 } from './markdownExport';
 
-function exportBlocks(build: () => LexicalNode[]): string {
-  const editor = createEditor({
+function newEditor() {
+  return createEditor({
     namespace: 'HawkDoc',
     nodes: EDITOR_NODES,
     theme: EDITOR_THEME,
     onError: (error: Error) => { throw error; },
   });
+}
+
+function exportBlocks(build: () => LexicalNode[]): string {
+  const editor = newEditor();
   editor.update(() => { $getRoot().append(...build()); }, { discrete: true });
   let md = '';
   editor.getEditorState().read(() => { md = $exportMarkdown(); });
@@ -72,5 +80,55 @@ describe('formatMarkdownDestination', () => {
   it('wraps URLs with spaces or parentheses in angle brackets', () => {
     expect(formatMarkdownDestination('https://x.test/my file (1).png')).toBe('<https://x.test/my file (1).png>');
     expect(formatMarkdownDestination('https://x.test/a<b>.png')).toBe('<https://x.test/a%3Cb%3E.png>');
+  });
+});
+
+describe('horizontal rule Markdown', () => {
+  it('exports dividers as a thematic break that cannot become a setext heading', () => {
+    const md = exportBlocks(() => [paragraph('Above'), $createHorizontalRuleNode(), paragraph('Below')]);
+    expect(md.split('\n').filter(Boolean)).toEqual(['Above', HORIZONTAL_RULE_MARKDOWN, 'Below']);
+  });
+
+  it('imports ---, *** and ___ as dividers', () => {
+    const editor = newEditor();
+    editor.update(() => {
+      $convertFromMarkdownString('Above\n\n---\n\n***\n\n___\n\nBelow', MARKDOWN_SHORTCUT_TRANSFORMERS);
+    }, { discrete: true });
+    const types = editor.getEditorState().read(() => $getRoot().getChildren().map((n) => n.getType()));
+    expect(types.filter((t) => t === 'horizontalrule')).toHaveLength(3);
+  });
+
+  async function typeShortcut(prefix: string, followingBlock: boolean) {
+    const editor = newEditor();
+    const unregister = registerMarkdownShortcuts(editor, MARKDOWN_SHORTCUT_TRANSFORMERS);
+    editor.update(() => {
+      const text = $createTextNode(prefix);
+      $getRoot().append($createParagraphNode().append(text));
+      if (followingBlock) $getRoot().append(paragraph('Next'));
+      text.select(prefix.length, prefix.length);
+    }, { discrete: true });
+    editor.update(() => {
+      const text = $getRoot().getFirstDescendant();
+      if (text === null || !('setTextContent' in text)) throw new Error('no text node');
+      const typed = `${prefix} `;
+      (text as ReturnType<typeof $createTextNode>).setTextContent(typed).select(typed.length, typed.length);
+    }, { discrete: true });
+    await Promise.resolve(); // the shortcut runs in a follow-up update
+    unregister();
+    return editor.getEditorState().read(() =>
+      $getRoot().getChildren().map((n) => ($isHorizontalRuleNode(n) ? 'hr' : n.getTextContent())),
+    );
+  }
+
+  it('turns "--- " typed on the last line into a divider with an empty line after it', async () => {
+    expect(await typeShortcut('---', false)).toEqual(['hr', '']);
+  });
+
+  it('replaces the line in place when more blocks follow', async () => {
+    expect(await typeShortcut('***', true)).toEqual(['hr', 'Next']);
+  });
+
+  it('leaves "-- " alone', async () => {
+    expect(await typeShortcut('--', false)).toEqual(['-- ']);
   });
 });
