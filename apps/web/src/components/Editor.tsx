@@ -15,7 +15,6 @@ import { LinkPlugin } from '@lexical/react/LexicalLinkPlugin';
 import { MarkdownShortcutPlugin } from '@lexical/react/LexicalMarkdownShortcutPlugin';
 import { HorizontalRulePlugin } from '@lexical/react/LexicalHorizontalRulePlugin';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { TRANSFORMERS } from '@lexical/markdown';
 import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary';
 import { EditorToolbar } from './EditorToolbar';
 import { SlashCommandMenu } from './SlashCommandMenu';
@@ -37,6 +36,7 @@ import { restoreEditorState } from '../lib/versions/restore';
 import { preloadVersionHistory, saveRecoveryPoint } from '../lib/versionApi';
 import { EDITOR_THEME, EDITOR_NODES, MAX_TITLE_LENGTH } from '../constants/editor';
 import { SHORTCUTS, matches } from '../lib/shortcuts';
+import { MARKDOWN_SHORTCUT_TRANSFORMERS } from '../lib/markdownExport';
 import type { SlashMenuState } from '../interfaces';
 import type { SerializedEditorState } from 'lexical';
 
@@ -383,7 +383,7 @@ export function Editor({ docId, title, onTitleChange, collabToken, collabUser }:
                   <ListPlugin />
                   <LinkPlugin />
                   <HorizontalRulePlugin />
-                  <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
+                  <MarkdownShortcutPlugin transformers={MARKDOWN_SHORTCUT_TRANSFORMERS} />
                   <SlashAndVariablePlugin onSlashMenu={setSlashMenu} />
                   <EditorRefPlugin onEditor={setEditorInstance} />
                   <CodeBlockPlugin />
