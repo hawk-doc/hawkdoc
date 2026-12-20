@@ -50,6 +50,10 @@ const styles = StyleSheet.create({
     padding: '6pt 8pt',
     marginVertical: 6,
   },
+  divider: {
+    borderBottom: '1pt solid #d0d0d0',
+    marginVertical: 10,
+  },
   table: {
     display: 'flex',
     flexDirection: 'column',
@@ -100,6 +104,13 @@ interface Node {
   alt?: string;
   variableName?: string;
   headerState?: number;
+  listType?: string;
+  start?: number;
+  checked?: boolean;
+  /** Set on flattened list items: the bullet, number or checkbox to print */
+  marker?: string;
+  /** Set on flattened list items: how deeply the item is nested (0 = top level) */
+  depth?: number;
 }
 
 export interface EditorRoot {
@@ -142,6 +153,10 @@ function renderNode(node: Node, index: number): React.ReactElement | null {
     );
   }
 
+  if (node.type === 'horizontalrule') {
+    return <View key={index} style={styles.divider} />;
+  }
+
   if (node.type === 'image') {
     if (!node.src) return null;
     return (
@@ -166,7 +181,11 @@ function renderNode(node: Node, index: number): React.ReactElement | null {
     case 'paragraph':
       return <Text key={index} style={styles.paragraph}>{text}</Text>;
     case 'listitem':
-      return <Text key={index} style={styles.paragraph}>• {text}</Text>;
+      return (
+        <Text key={index} style={{ ...styles.paragraph, marginLeft: (node.depth ?? 0) * 16 }}>
+          {node.marker ?? '•'} {text}
+        </Text>
+      );
     case 'code':
       return <Text key={index} style={styles.code}>{text}</Text>;
     case 'quote':
@@ -180,6 +199,33 @@ function renderNode(node: Node, index: number): React.ReactElement | null {
   }
 }
 
+function listMarker(list: Node, item: Node, number: number): string {
+  if (list.listType === 'number') return `${number}.`;
+  // Standard PDF fonts have no ballot-box glyphs
+  if (list.listType === 'check') return item.checked ? '[x]' : '[ ]';
+  return '•';
+}
+
+/**
+ * Turns a list into one listitem per line. A nested list arrives as a child
+ * of a list item, so it is pulled out into its own, deeper items instead of
+ * being merged into the parent item's text.
+ */
+function flattenList(list: Node, depth: number): Node[] {
+  let number = list.start ?? 1;
+  return (list.children ?? []).flatMap((item) => {
+    const own = (item.children ?? []).filter((c) => c.type !== 'list');
+    const nested = (item.children ?? []).filter((c) => c.type === 'list');
+    const items: Node[] = [];
+    if (own.length > 0) {
+      items.push({ ...item, children: own, marker: listMarker(list, item, number), depth });
+      number += 1;
+    }
+    for (const child of nested) items.push(...flattenList(child, depth + 1));
+    return items;
+  });
+}
+
 interface DocumentPDFProps {
   editorState: EditorRoot;
   title: string;
@@ -190,16 +236,12 @@ export function DocumentPDF({ editorState, title, watermark }: DocumentPDFProps)
   const root = editorState.root;
   const children = root?.children ?? [];
 
-  // Recursively flatten list nodes into listitem leaves, then split into
-  // sections at page-break nodes. Each section becomes its own <Page>.
-  function flattenNode(node: Node): Node[] {
-    if (node.type === 'list' && node.children) {
-      return node.children.flatMap(flattenNode);
-    }
-    return [node];
-  }
-
-  const flat = children.flatMap(flattenNode);
+  // Flatten list nodes into listitem leaves (with their marker and depth),
+  // then split into sections at page-break nodes. Each section becomes its
+  // own <Page>.
+  const flat = children.flatMap((node) =>
+    node.type === 'list' ? flattenList(node, 0) : [node],
+  );
 
   const rawSections: Node[][] = [[]];
   for (const node of flat) {

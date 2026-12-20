@@ -78,4 +78,55 @@ describe('DocumentPDF', () => {
     ]);
     expect(paragraph?.text).toBe('Hi {{name}}');
   });
+
+  type PdfNode = EditorRoot['root']['children'][number];
+  const item = (...children: PdfNode[]): PdfNode => ({ type: 'listitem', children });
+
+  it('numbers ordered lists, honouring the start number', () => {
+    const texts = render([
+      { type: 'list', listType: 'number', start: 3, children: [item(text('a')), item(text('b'))] },
+    ]);
+    expect(texts.map((t) => t.text)).toEqual(['3. a', '4. b']);
+  });
+
+  it('keeps bullets for bullet lists and boxes for check lists', () => {
+    const texts = render([
+      { type: 'list', listType: 'bullet', children: [item(text('dot'))] },
+      {
+        type: 'list',
+        listType: 'check',
+        children: [
+          { ...item(text('done')), checked: true },
+          { ...item(text('todo')), checked: false },
+        ],
+      },
+    ]);
+    expect(texts.map((t) => t.text)).toEqual(['• dot', '[x] done', '[ ] todo']);
+  });
+
+  it('prints nested list items on their own, indented lines', () => {
+    const texts = render([
+      {
+        type: 'list',
+        listType: 'number',
+        children: [
+          item(text('parent')),
+          item({ type: 'list', listType: 'bullet', children: [item(text('child'))] }),
+          item(text('next')),
+        ],
+      },
+    ]);
+    expect(texts.map((t) => t.text)).toEqual(['1. parent', '• child', '2. next']);
+    expect(texts[0]?.style).toMatchObject({ marginLeft: 0 });
+    expect(texts[1]?.style).toMatchObject({ marginLeft: 16 });
+  });
+
+  it('draws dividers', () => {
+    const tree = DocumentPDF({
+      editorState: { root: { children: [{ type: 'horizontalrule' }] } },
+      title: 'Doc',
+    });
+    const json = JSON.stringify(tree);
+    expect(json).toContain('"borderBottom":"1pt solid #d0d0d0"');
+  });
 });
