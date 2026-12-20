@@ -1,5 +1,7 @@
 import {
   DecoratorNode,
+  type DOMConversionMap,
+  type DOMExportOutput,
   type LexicalEditor,
   type LexicalNode,
   type NodeKey,
@@ -7,6 +9,7 @@ import {
 } from 'lexical';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import { useDeleteOnSelection } from '../hooks/useDeleteOnSelection';
+import { PAGE_BREAK_ATTRIBUTE } from '../constants/pageBreak';
 
 interface SerializedPageBreakNode extends SerializedLexicalNode {
   type: 'page-break';
@@ -54,6 +57,21 @@ export class PageBreakNode extends DecoratorNode<JSX.Element> {
 
   exportJSON(): SerializedPageBreakNode {
     return { type: 'page-break', version: 1 };
+  }
+
+  static importDOM(): DOMConversionMap {
+    return {
+      hr: (domNode: HTMLElement) =>
+        domNode.hasAttribute(PAGE_BREAK_ATTRIBUTE)
+          ? { conversion: () => ({ node: $createPageBreakNode() }), priority: 1 }
+          : null,
+    };
+  }
+
+  exportDOM(): DOMExportOutput {
+    const element = document.createElement('hr');
+    element.setAttribute(PAGE_BREAK_ATTRIBUTE, '');
+    return { element };
   }
 
   createDOM(): HTMLElement {
