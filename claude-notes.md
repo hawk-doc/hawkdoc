@@ -24,6 +24,9 @@
 - [ ] (bug) PDF export (DocumentPDF.tsx): text formatting (bold/italic/links) ignored, headings/quotes/table cells flatten inline nodes to plain text; quote uses inline style object.
 - [ ] (enhancement) There is NO Markdown import (paste/.md file) at all; a `.md` import via $convertFromMarkdownString + MARKDOWN_SHORTCUT_TRANSFORMERS (+ image transformer with real regExp) would be a feature.
 
+- [ ] (enhancement) ImageNode has no exportDOM/importDOM either (copy as HTML / DOCX images rely on default); mirror PageBreakNode's approach from #105.
+- [ ] (bug, after #103) PDF formatting item above conflicts with open #103 on DocumentPDF.tsx; wait for it to merge.
+
 ## History
 - 2026-09-30 | bug | bug/case-insensitive-email | https://github.com/hawk-doc/hawkdoc/pull/27 | open, awaiting owner review (first run with memory; recent history: #23 enhancement/tests, #24-26 features)
 - 2026-10-01 | enhancement | enhancement/reject-empty-document-update | https://github.com/hawk-doc/hawkdoc/pull/28 | open, awaiting owner review (empty PATCH now 400)
@@ -89,8 +92,8 @@
 - 2026-12-16 | bug | bug/pdf-export-code-blocks | https://github.com/hawk-doc/hawkdoc/pull/101 | open, awaiting owner review (DocumentPDF: code blocks rendered in Courier box, linebreak -> \n, any node `text` used; first DocumentPDF tests; #100 merged, #98/#84/#88 still open; test run of the schedule)
 - 2026-12-17 | enhancement | enhancement/paste-template-variables | https://github.com/hawk-doc/hawkdoc/pull/102 | open, awaiting owner review (registerPastedTemplateVariables: update listener on 'paste' tag converts all {{x}} in dirty text leaves; code/inline code skipped; #101 merged, #98/#84/#88 still open; test run of the schedule)
 - 2026-12-18 | bug | bug/pdf-export-lists-hr | https://github.com/hawk-doc/hawkdoc/pull/103 | open, awaiting owner review (DocumentPDF: ordered numbers from start, [x]/[ ] check lists, nested items indented on own lines, dividers drawn; #98/#102/#84/#88 still open; test run of the schedule)
-
 - 2026-12-19 | enhancement | enhancement/divider-markdown-shortcut | https://github.com/hawk-doc/hawkdoc/pull/104 | open, awaiting owner review (HORIZONTAL_RULE_TRANSFORMER: ---/***/___ + space -> divider, export `***`; MARKDOWN_SHORTCUT_TRANSFORMERS used by Editor; #98/#102/#103/#84/#88 still open; test run of the schedule)
+- 2026-12-20 | bug | bug/docx-import-page-breaks | https://github.com/hawk-doc/hawkdoc/pull/105 | open, awaiting owner review (mammoth br[type='page'] -> marker, liftPageBreaks -> top-level <hr data-page-break>, PageBreakNode importDOM/exportDOM; #104 merged, #75/#98/#102/#103/#84/#88 still open; test run of the schedule)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -137,3 +140,4 @@
 - 2026-12-17: Setup prompt fired again (push OK; no duplicate routine created). Lexical rich-text paste updates carry tag 'paste'; test listeners with a headless editor + `{discrete:true, tag:'paste'}` then `await Promise.resolve()` for the follow-up update. Web tests now 359.
 - 2026-12-18: Setup prompt fired again (push OK; no duplicate routine created). `git push --dry-run` prints `[new branch]` but creates nothing. Type test fixtures as `EditorRoot['root']['children'][number]`, not `object`. Web tests now 351.
 - 2026-12-19: Setup prompt fired again (push OK; no duplicate routine created). Markdown shortcuts test headlessly with real `registerMarkdownShortcuts`: set text+caret in one discrete update, append ' ' in a second, then `await Promise.resolve()`. Lexical 0.17 export separates blocks with blank lines. Check slash-menu `shortcut:` hints actually work. Web tests now 352.
+- 2026-12-20: Setup prompt fired again (push OK; no duplicate routine created). Avoid files touched by open PRs (check `pulls?state=all`). Vitest resolves mammoth's Node build (needs `{buffer}`, not `{arrayBuffer}`): wrap via vi.mock+importOriginal for real round-trip tests. HTML parser moves `<hr>` out of `<p>`; use a `<br>` marker. Web tests now 361.
