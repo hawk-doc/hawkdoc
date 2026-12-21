@@ -1,5 +1,8 @@
 import {
   DecoratorNode,
+  type DOMConversionMap,
+  type DOMConversionOutput,
+  type DOMExportOutput,
   type LexicalEditor,
   type LexicalNode,
   type NodeKey,
@@ -7,6 +10,7 @@ import {
 } from 'lexical';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import { useDeleteOnSelection } from '../hooks/useDeleteOnSelection';
+import { isImportableImageSrc } from '../lib/imageSrc';
 
 interface SerializedImageNode extends SerializedLexicalNode {
   src: string;
@@ -71,6 +75,22 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
     };
   }
 
+  static importDOM(): DOMConversionMap {
+    return {
+      img: (domNode: HTMLElement) =>
+        isImportableImageSrc(domNode.getAttribute('src'))
+          ? { conversion: convertImageElement, priority: 0 }
+          : null,
+    };
+  }
+
+  exportDOM(): DOMExportOutput {
+    const element = document.createElement('img');
+    element.setAttribute('src', this.__src);
+    element.setAttribute('alt', this.__alt);
+    return { element };
+  }
+
   createDOM(): HTMLElement {
     return document.createElement('div');
   }
@@ -86,6 +106,12 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
   decorate(_editor: LexicalEditor): JSX.Element {
     return <ImageComponent src={this.__src} alt={this.__alt} nodeKey={this.__key} />;
   }
+}
+
+function convertImageElement(domNode: HTMLElement): DOMConversionOutput {
+  const src = domNode.getAttribute('src');
+  if (!isImportableImageSrc(src)) return { node: null };
+  return { node: $createImageNode(src.trim(), domNode.getAttribute('alt') ?? '') };
 }
 
 export function $createImageNode(src: string, alt: string): ImageNode {
