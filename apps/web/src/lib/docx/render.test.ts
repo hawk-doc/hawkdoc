@@ -52,6 +52,24 @@ describe('docx output', () => {
     expect(xml).toContain('Courier New');
   });
 
+  it('writes line breaks as Word breaks, not as newline characters', async () => {
+    const xml = await xmlFor([{
+      kind: 'paragraph',
+      runs: [{ text: 'first' }, { text: '\n' }, { text: 'second\nthird', bold: true }],
+    }]);
+    expect((xml.match(/<w:br\/>/g) ?? []).length).toBe(2);
+    expect(xml).toMatch(/first.*<w:br\/>.*second.*<w:br\/>.*third/s);
+    expect(xml).not.toMatch(/<w:t[^>]*>[^<]*\n/);
+  });
+
+  it('keeps line breaks inside a link', async () => {
+    const { document } = await partsOf([{
+      kind: 'paragraph',
+      runs: [{ text: 'one\ntwo', href: 'https://example.test/x' }],
+    }]);
+    expect(document).toMatch(/<w:hyperlink.*one.*<w:br\/>.*two.*<\/w:hyperlink>/s);
+  });
+
   it('writes links as hyperlinks pointing at the URL', async () => {
     const { document, rels } = await partsOf([{ kind: 'paragraph', runs: [{ text: 'docs', href: 'https://example.test/x' }] }]);
     expect(document).toContain('<w:hyperlink');

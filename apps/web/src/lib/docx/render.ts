@@ -27,9 +27,11 @@ const BULLET_REFERENCE = 'hawkdoc-bullets';
 const NUMBER_REFERENCE = 'hawkdoc-numbers';
 
 function textRuns(runs: Run[]): (TextRun | ExternalHyperlink)[] {
-  return runs.map((run) => {
-    const child = new TextRun({
-      text: run.text,
+  return runs.flatMap<TextRun | ExternalHyperlink>((run) => {
+    // Word reads a newline character as a space, so each one becomes a break
+    const children = run.text.split('\n').map((line, index) => new TextRun({
+      text: line,
+      break: index > 0 ? 1 : undefined,
       bold: run.bold,
       italics: run.italic,
       underline: run.underline ? {} : undefined,
@@ -37,9 +39,9 @@ function textRuns(runs: Run[]): (TextRun | ExternalHyperlink)[] {
       subScript: run.subscript,
       superScript: run.superscript,
       ...(run.code ? { font: 'Courier New' } : {}),
-    });
+    }));
     // A link is a run wrapped in a hyperlink, not a run property
-    return run.href ? new ExternalHyperlink({ children: [child], link: run.href }) : child;
+    return run.href ? [new ExternalHyperlink({ children, link: run.href })] : children;
   });
 }
 

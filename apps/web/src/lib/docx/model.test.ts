@@ -130,6 +130,27 @@ describe('document model', () => {
     ]);
   });
 
+  it('keeps the blocks of a table cell on separate lines', () => {
+    const item = (...children: unknown[]) => ({ type: 'listitem', children });
+    const cell = (...children: unknown[]) => ({ type: 'tablecell', headerState: 0, children });
+    const [table] = toBlocks(state({
+      type: 'table',
+      children: [{ type: 'tablerow', children: [
+        cell(para(text('one')), para(text('two', 1))),
+        cell({ type: 'list', listType: 'bullet', children: [
+          item(text('a')),
+          item({ type: 'list', listType: 'bullet', children: [item(text('b'))] }),
+        ] }),
+        cell(para()),
+      ] }],
+    }));
+    expect(table).toEqual<Block>({ kind: 'table', rows: [{ cells: [
+      { runs: [{ text: 'one' }, { text: '\n' }, { text: 'two', bold: true }], header: false },
+      { runs: [{ text: 'a' }, { text: '\n' }, { text: 'b' }], header: false },
+      { runs: [], header: false },
+    ] }] });
+  });
+
   it('drops empty text but keeps empty paragraphs as spacing', () => {
     const blocks = toBlocks(state(para(text('')), para(text('after'))));
     expect(blocks).toEqual<Block[]>([
