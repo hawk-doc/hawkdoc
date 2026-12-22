@@ -107,12 +107,22 @@ function listItemsOf(node: LexicalNode, ordered: boolean, level: number): Block[
   });
 }
 
+/** The runs of a table cell, with a line break between the blocks it holds */
+function cellRunsOf(cell: LexicalNode): Run[] {
+  const lines = (cell.children ?? []).flatMap<Run[]>((child) => {
+    if (child.type !== 'list') return [runsOf(child)];
+    return listItemsOf(child, child.listType === 'number', 0).flatMap((block) =>
+      block.kind === 'listItem' && block.runs.length ? [block.runs] : []);
+  });
+  return lines.flatMap((runs, index) => (index > 0 ? [{ text: '\n' }, ...runs] : runs));
+}
+
 function tableOf(node: LexicalNode): Block {
   return {
     kind: 'table',
     rows: (node.children ?? []).map((row) => ({
       cells: (row.children ?? []).map((cell) => ({
-        runs: runsOf(cell),
+        runs: cellRunsOf(cell),
         header: (cell.headerState ?? 0) > 0,
       })),
     })),
