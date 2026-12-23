@@ -1,5 +1,6 @@
 import mammoth from 'mammoth';
 import { PAGE_BREAK_ATTRIBUTE } from '../../constants/pageBreak';
+import { liftBlock } from './liftBlock';
 
 /** Word files above this are refused rather than freezing the tab */
 export const MAX_DOCX_BYTES = 10 * 1024 * 1024;
@@ -22,23 +23,9 @@ export function liftPageBreaks(html: string): string {
     const pageBreak = doc.createElement('hr');
     pageBreak.setAttribute(PAGE_BREAK_ATTRIBUTE, '');
     marker.replaceWith(pageBreak);
-
-    let parent = pageBreak.parentElement;
-    while (parent && parent !== body) {
-      // Everything after the break moves into a copy of its parent
-      const tail = parent.cloneNode(false) as Element;
-      while (pageBreak.nextSibling) tail.appendChild(pageBreak.nextSibling);
-      parent.after(pageBreak, tail);
-      if (isEmpty(tail)) tail.remove();
-      if (isEmpty(parent)) parent.remove();
-      parent = pageBreak.parentElement;
-    }
+    liftBlock(pageBreak);
   }
   return body.innerHTML;
-}
-
-function isEmpty(element: Element): boolean {
-  return element.textContent === '' && element.querySelector('img, br, hr') === null;
 }
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
