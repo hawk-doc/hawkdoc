@@ -5,7 +5,7 @@
 - API entry: `apps/api/src/index.ts`, app in `app.ts`, routes in `routes/{auth,documents,uploads}.ts`, `versions.ts` (Yjs delta history), `hocuspocus.ts`, `redis.ts`, schema `schema.sql`.
 - Web: `apps/web/src` (components, hooks, lib/{docx,versions}, context/AuthContext).
 - Branches: PR to `dev`, never `main`. Prefixes `enhancement/`, `bug/`, `feature/`. PR template at `.github/PULL_REQUEST_TEMPLATE.md`; update `CHANGELOG.md` [Unreleased] (### Fixed / ### Added).
-- Commands (repo root): `npm ci` | `npm run lint` | `npm run typecheck` | `npm run build` | `npm test --workspaces --if-present` (pipe to `tail`; web = 381 tests, api = 131).
+- Commands (repo root): `npm ci` | `npm run lint` | `npm run typecheck` | `npm run build` | `npm test --workspaces --if-present` (pipe to `tail`; web = 390 tests, api = 131).
 - API tests are integration tests and need PostgreSQL + Redis. In the cloud sandbox (root, no docker) this works:
   `service postgresql start; su postgres -c "psql -c \"CREATE USER hawkdoc PASSWORD 'password' SUPERUSER\" -c 'CREATE DATABASE hawkdoc OWNER hawkdoc'"; PGPASSWORD=password psql -h 127.0.0.1 -U hawkdoc hawkdoc -f apps/api/src/schema.sql; redis-server --daemonize yes`
 - Commit hook (husky + lint-staged) runs typecheck + eslint; commits are slow-ish but fine.
@@ -24,10 +24,10 @@
 - [ ] (bug) PDF export (DocumentPDF.tsx): text formatting (bold/italic/links) ignored, headings/quotes/table cells flatten inline nodes to plain text; quote uses inline style object.
 - [ ] (enhancement) There is NO Markdown import (paste/.md file) at all; a `.md` import via $convertFromMarkdownString + MARKDOWN_SHORTCUT_TRANSFORMERS (+ image transformer with real regExp) would be a feature.
 
-- [ ] (enhancement) DOCX import drops embedded images (mammoth emits data: URIs, ImageNode importDOM from #106 skips them); upload them via /api/uploads during import (mammoth convertImage option).
 - [ ] (bug, after #103) PDF formatting item above conflicts with open #103 on DocumentPDF.tsx; wait for it to merge.
 - [ ] (bug, confirmed 2026-12-22, good next pick) Word export: separate ordered lists share one numbering (same numId), so the second list continues 3, 4... instead of restarting; `start` is ignored too. Fix in lib/docx/model.ts + render.ts with docx `numbering.instance` per list.
 - [ ] (bug) Word export: Lexical nests a list in its own list item, so listItemsOf emits an empty bullet before every nested list; model.test.ts 'keeps a parent with no text above its nested list' asserts this on purpose, so revisit that test. Check lists also lose their checked state.
+- [ ] (enhancement, after #108) Word import: text typed while images upload is replaced and not in the recovery point; take the recovery point after the uploads, or lock the editor meanwhile.
 
 ## History
 - 2026-09-30 to 2026-10-31 (condensed; PRs at /pull/<n>): #27 bug/case-insensitive-email, #28 enhancement/reject-empty-document-update, #30 bug/require-auth-uploads, #31 enhancement/rate-limit-auth, #32 bug/trust-proxy-rate-limit, #34 enhancement/guard-prune-versions, #35 bug/surface-image-upload-errors, #36 enhancement/surface-export-errors, #39 bug/surface-copy-markdown-errors, #40 enhancement/surface-version-preview-errors, #41 bug/surface-version-preview-parse-errors, #45 enhancement/surface-create-document-error, #47 bug/editor-lexical-onerror, #48 enhancement/rate-limit-headers, #49 bug/limit-password-length, #50 enhancement/auth-password-length-hint, #51 bug/login-timing-unknown-email, #52 enhancement/document-allowed-origins, #53 bug/disconnect-keeps-updated-at, #54 enhancement/warn-empty-allowed-origins, #55 bug/trashed-doc-flush, #56 enhancement/hocuspocus-onchange-delta
@@ -76,7 +76,8 @@
 - 2026-12-19 | enhancement | enhancement/divider-markdown-shortcut | https://github.com/hawk-doc/hawkdoc/pull/104 | open, awaiting owner review (HORIZONTAL_RULE_TRANSFORMER: ---/***/___ + space -> divider, export `***`; MARKDOWN_SHORTCUT_TRANSFORMERS used by Editor; #98/#102/#103/#84/#88 still open; test run of the schedule)
 - 2026-12-20 | bug | bug/docx-import-page-breaks | https://github.com/hawk-doc/hawkdoc/pull/105 | merged (mammoth br[type='page'] -> marker, liftPageBreaks -> top-level <hr data-page-break>, PageBreakNode importDOM/exportDOM; #104 merged, #75/#98/#102/#103/#84/#88 still open; test run of the schedule)
 - 2026-12-21 | enhancement | enhancement/image-node-html | https://github.com/hawk-doc/hawkdoc/pull/106 | merged (ImageNode importDOM/exportDOM; lib/imageSrc.ts accepts http(s)/root-relative only; tests in ImageNode.html.test.ts to avoid clash with #77; #105 merged, #75/#77/#98/#102/#103/#84/#88 still open; test run of the schedule)
-- 2026-12-22 | bug | bug/docx-export-line-breaks | https://github.com/hawk-doc/hawkdoc/pull/107 | open, awaiting owner review (DOCX export: newline -> w:br in textRuns, cellRunsOf separates blocks in a table cell; #106 merged, #75/#77/#98/#102/#103/#84/#88 still open; test run of the schedule)
+- 2026-12-22 | bug | bug/docx-export-line-breaks | https://github.com/hawk-doc/hawkdoc/pull/107 | merged (DOCX export: newline -> w:br in textRuns, cellRunsOf separates blocks in a table cell; #106 merged, #75/#77/#98/#102/#103/#84/#88 still open; test run of the schedule)
+- 2026-12-23 | enhancement | enhancement/docx-import-images | https://github.com/hawk-doc/hawkdoc/pull/108 | open, awaiting owner review (DOCX import uploads embedded images via /api/uploads, lib/docx/embeddedImages.ts + liftBlock.ts; #107 merged, #75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -126,3 +127,4 @@
 - 2026-12-20: Setup prompt fired again (push OK; no duplicate routine created). Avoid files touched by open PRs (check `pulls?state=all`). Vitest resolves mammoth's Node build (needs `{buffer}`, not `{arrayBuffer}`): wrap via vi.mock+importOriginal for real round-trip tests. HTML parser moves `<hr>` out of `<p>`; use a `<br>` marker. Web tests now 361.
 - 2026-12-21: Setup prompt fired again (push OK; no duplicate routine created). When an open PR adds `X.test.tsx`, put new tests in `X.<topic>.test.ts` to avoid add/add conflicts. Web tests now 378.
 - 2026-12-22: Setup prompt fired again (push OK; no duplicate routine created). lib/docx/ is not touched by any open PR and still has bugs (see backlog). docx lib: newlines in TextRun text are not breaks, use `break: 1`. Run lint/typecheck/web tests in parallel, then build/api tests: all in ~1-2 min. Web tests now 381.
+- 2026-12-23: Setup prompt fired again (push OK; the routine already exists, no duplicate created). Post-process mammoth's HTML instead of using its convertImage hook: easier to test and dedupe. Block nodes inside <p>/<li> must be lifted with `liftBlock` before $generateNodesFromDOM. Run web checks and api tests in parallel (start postgres/redis first). Web tests now 390.
