@@ -31,6 +31,7 @@ import { useAutoSave, loadDocContent } from '../hooks/useAutoSave';
 import { exportPdf } from '../lib/pdfExport';
 import { exportDocx } from '../lib/docxExport';
 import { importDocx } from '../lib/docxImport';
+import { uploadImage } from '../lib/documentApi';
 import { VersionHistoryPanel } from './VersionHistoryPanel';
 import { restoreEditorState } from '../lib/versions/restore';
 import { preloadVersionHistory, saveRecoveryPoint } from '../lib/versionApi';
@@ -245,14 +246,21 @@ export function Editor({ docId, title, onTitleChange, collabToken, collabUser }:
     try {
       // Import replaces the whole document, so keep what is there first
       if (!(await keepRecoveryPoint('The import'))) return;
-      await importDocx(editorInstance, file);
+      const { total, skipped, reason } = await importDocx(editorInstance, file, async (image) => {
+        const { url } = await uploadImage(image, collabToken ?? null);
+        const apiUrl = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:3001';
+        return `${apiUrl}${url}`;
+      });
+      if (skipped > 0) {
+        setActionError(`The document was imported without ${skipped} of its ${total} image(s): ${reason ?? 'upload failed'}`);
+      }
     } catch (err) {
       // Import replaces the document, so a failure has to be visible
       setActionError(err instanceof Error ? err.message : 'Could not import that document.');
     } finally {
       setIsExporting(false);
     }
-  }, [editorInstance, isExporting, keepRecoveryPoint]);
+  }, [editorInstance, isExporting, keepRecoveryPoint, collabToken]);
 
   const handleOpenHistory = useCallback(() => {
     // Reading a version needs the Yjs binding; fetch it while the list loads

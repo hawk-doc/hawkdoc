@@ -1,9 +1,11 @@
 import type { LexicalEditor } from 'lexical';
 import { $getRoot, $insertNodes, $createParagraphNode } from 'lexical';
+import type { EmbeddedImagesResult, StoreImage } from './docx/embeddedImages';
 
 // mammoth carries a zip reader and an XML parser, so it loads on demand.
 function importDocxReader() {
-  return import('./docx/import');
+  return Promise.all([import('./docx/import'), import('./docx/embeddedImages')])
+    .then(([reader, images]) => ({ ...reader, ...images }));
 }
 
 let readerPromise: ReturnType<typeof importDocxReader> | null = null;
@@ -22,18 +24,22 @@ export function preloadDocxImport(): void {
 }
 
 /**
- * Replaces the document's contents with a Word file's.
- * Returns the title Word had for the document, if it has one worth using.
+ * Replaces the document's contents with a Word file's, storing its images
+ * through `storeImage`. Reports the images that had to be left out.
  */
-export async function importDocx(editor: LexicalEditor, file: File): Promise<void> {
-  const { docxToHtml } = await loadDocxReader();
-  const html = await docxToHtml(file);
+export async function importDocx(
+  editor: LexicalEditor,
+  file: File,
+  storeImage: StoreImage,
+): Promise<Omit<EmbeddedImagesResult, 'html'>> {
+  const { docxToHtml, storeEmbeddedImages } = await loadDocxReader();
+  const { html, ...images } = await storeEmbeddedImages(await docxToHtml(file), storeImage);
 
   // $generateNodesFromDOM needs the editor's registered nodes, so it runs
   // inside an update rather than on a detached document
   const { $generateNodesFromDOM } = await import('@lexical/html');
 
-  return new Promise<void>((resolve, reject) => {
+  await new Promise<void>((resolve, reject) => {
     editor.update(
       () => {
         try {
@@ -55,4 +61,5 @@ export async function importDocx(editor: LexicalEditor, file: File): Promise<voi
       { tag: 'docx-import' },
     );
   });
+  return images;
 }
