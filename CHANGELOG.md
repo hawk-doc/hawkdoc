@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The sign-in / sign-up modal is announced as a modal dialog named by its heading, keeps Tab focus inside itself while open, returns focus to what was focused before it opened, and its close button has an accessible name
 
 ### Fixed
+- Word (.docx) export: each numbered list counts on its own from its own start number. A second list used to continue the first one (3, 4, ...) and a list starting at 5 began at 1
 - Word export keeps line breaks: Shift+Enter breaks in paragraphs, headings, lists, quotes and table cells used to turn into a space in Word, and separate paragraphs or list items in one table cell ran together with nothing between them; each now starts on its own line
 - Page breaks survive Word import: a page break exported to .docx (or one made in Word with Ctrl+Enter) used to be dropped when the file was imported again; it now comes back as a page break, splitting the paragraph it sat in. Page breaks also copy and paste as page breaks instead of vanishing
 - PDF export no longer drops code blocks (they now print in a monospaced box) or loses line breaks: Shift+Enter breaks in paragraphs, lists, quotes and table cells, and the lines of a code block, are kept instead of being run together

@@ -34,7 +34,9 @@ export type Block =
   | { kind: 'heading'; level: 1 | 2 | 3; runs: Run[] }
   | { kind: 'paragraph'; runs: Run[] }
   | { kind: 'quote'; runs: Run[] }
-  | { kind: 'listItem'; ordered: boolean; level: number; runs: Run[] }
+  | { kind: 'listItem'; ordered: false; level: number; runs: Run[] }
+  /** `list` identifies the ordered list the item belongs to, so each one counts on its own from `start` */
+  | { kind: 'listItem'; ordered: true; list: string; start: number; level: number; runs: Run[] }
   | { kind: 'code'; text: string }
   | { kind: 'divider' }
   | { kind: 'pageBreak' }
@@ -45,6 +47,7 @@ interface LexicalNode {
   type: string;
   tag?: string;
   listType?: string;
+  start?: number;
   children?: LexicalNode[];
   text?: string;
   format?: number | string;
@@ -94,24 +97,30 @@ function headingLevel(tag: string | undefined): 1 | 2 | 3 {
   return 1;
 }
 
-function listItemsOf(node: LexicalNode, ordered: boolean, level: number): Block[] {
-  return (node.children ?? []).flatMap<Block>((item) => {
+/** Flattens a list; `path` is its position in the document, which tells ordered lists apart */
+function listItemsOf(node: LexicalNode, level: number, path: string): Block[] {
+  return (node.children ?? []).flatMap<Block>((item, index) => {
     // A nested list arrives as a child of its list item
     const nested = (item.children ?? []).filter((c) => c.type === 'list');
     const ownRuns = runsOf({ ...item, children: (item.children ?? []).filter((c) => c.type !== 'list') });
-    const blocks: Block[] = ownRuns.length || nested.length ? [{ kind: 'listItem', ordered, level, runs: ownRuns }] : [];
-    for (const child of nested) {
-      blocks.push(...listItemsOf(child, child.listType === 'number', level + 1));
+    const blocks: Block[] = [];
+    if (ownRuns.length || nested.length) {
+      blocks.push(node.listType === 'number'
+        ? { kind: 'listItem', ordered: true, list: path, start: node.start ?? 1, level, runs: ownRuns }
+        : { kind: 'listItem', ordered: false, level, runs: ownRuns });
     }
+    nested.forEach((child, nestedIndex) => {
+      blocks.push(...listItemsOf(child, level + 1, `${path}.${index}.${nestedIndex}`));
+    });
     return blocks;
   });
 }
 
 /** The runs of a table cell, with a line break between the blocks it holds */
 function cellRunsOf(cell: LexicalNode): Run[] {
-  const lines = (cell.children ?? []).flatMap<Run[]>((child) => {
+  const lines = (cell.children ?? []).flatMap<Run[]>((child, index) => {
     if (child.type !== 'list') return [runsOf(child)];
-    return listItemsOf(child, child.listType === 'number', 0).flatMap((block) =>
+    return listItemsOf(child, 0, `${index}`).flatMap((block) =>
       block.kind === 'listItem' && block.runs.length ? [block.runs] : []);
   });
   return lines.flatMap((runs, index) => (index > 0 ? [{ text: '\n' }, ...runs] : runs));
@@ -129,14 +138,14 @@ function tableOf(node: LexicalNode): Block {
   };
 }
 
-function blockOf(node: LexicalNode): Block[] {
+function blockOf(node: LexicalNode, index: number): Block[] {
   switch (node.type) {
     case 'heading':
       return [{ kind: 'heading', level: headingLevel(node.tag), runs: runsOf(node) }];
     case 'quote':
       return [{ kind: 'quote', runs: runsOf(node) }];
     case 'list':
-      return listItemsOf(node, node.listType === 'number', 0);
+      return listItemsOf(node, 0, `${index}`);
     case 'code':
       return [{ kind: 'code', text: runsOf(node).map((r) => r.text).join('') }];
     case 'horizontalrule':

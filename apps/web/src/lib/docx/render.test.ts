@@ -76,11 +76,40 @@ describe('docx output', () => {
     expect(rels).toContain('https://example.test/x');
   });
 
+  it('counts each ordered list on its own, from its start number', async () => {
+    const item = (list: string, start: number, level: number, value: string): Block =>
+      ({ kind: 'listItem', ordered: true, list, start, level, runs: [{ text: value }] });
+    const { document, zip } = await partsOf([
+      item('0', 1, 0, 'a'),
+      item('0.0.0', 3, 1, 'nested'),
+      item('0', 1, 0, 'b'),
+      item('1', 5, 0, 'c'),
+    ]);
+    const parse = (xml: string) => new DOMParser().parseFromString(xml, 'application/xml');
+    const numbering = parse((await zip.file('word/numbering.xml')?.async('string')) ?? '');
+    const byAttribute = (tag: string, name: string, value: string | null) =>
+      [...numbering.getElementsByTagName(tag)].find((el) => el.getAttribute(name) === value);
+
+    const used = [...parse(document).getElementsByTagName('w:numPr')].map((numPr) => {
+      const level = numPr.getElementsByTagName('w:ilvl')[0].getAttribute('w:val');
+      const num = byAttribute('w:num', 'w:numId', numPr.getElementsByTagName('w:numId')[0].getAttribute('w:val'));
+      const abstractId = num?.getElementsByTagName('w:abstractNumId')[0].getAttribute('w:val') ?? null;
+      const definition = byAttribute('w:abstractNum', 'w:abstractNumId', abstractId);
+      const levelElement = [...(definition?.getElementsByTagName('w:lvl') ?? [])].find((el) => el.getAttribute('w:ilvl') === level);
+      return { abstractId, start: levelElement?.getElementsByTagName('w:start')[0].getAttribute('w:val') };
+    });
+
+    expect(used.map(({ start }) => start)).toEqual(['1', '3', '1', '5']);
+    const [a, nested, b, c] = used.map(({ abstractId }) => abstractId);
+    expect(b).toBe(a);
+    expect(new Set([a, nested, c]).size).toBe(3);
+  });
+
   it('numbers ordered lists and bullets unordered ones', async () => {
     const xml = await xmlFor([
       { kind: 'listItem', ordered: false, level: 0, runs: [{ text: 'bullet' }] },
-      { kind: 'listItem', ordered: true, level: 0, runs: [{ text: 'number' }] },
-      { kind: 'listItem', ordered: true, level: 1, runs: [{ text: 'nested' }] },
+      { kind: 'listItem', ordered: true, list: '0', start: 1, level: 0, runs: [{ text: 'number' }] },
+      { kind: 'listItem', ordered: true, list: '0', start: 1, level: 1, runs: [{ text: 'nested' }] },
     ]);
     expect((xml.match(/<w:numPr>/g) ?? []).length).toBe(3);
     expect(xml).toContain('<w:ilvl w:val="1"');
