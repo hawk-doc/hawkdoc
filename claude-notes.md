@@ -25,8 +25,7 @@
 - [ ] (enhancement) There is NO Markdown import (paste/.md file) at all; a `.md` import via $convertFromMarkdownString + MARKDOWN_SHORTCUT_TRANSFORMERS (+ image transformer with real regExp) would be a feature.
 
 - [ ] (bug, after #103) PDF formatting item above conflicts with open #103 on DocumentPDF.tsx; wait for it to merge.
-- [ ] (bug, confirmed 2026-12-22, good next pick) Word export: separate ordered lists share one numbering (same numId), so the second list continues 3, 4... instead of restarting; `start` is ignored too. Fix in lib/docx/model.ts + render.ts with docx `numbering.instance` per list.
-- [ ] (bug) Word export: Lexical nests a list in its own list item, so listItemsOf emits an empty bullet before every nested list; model.test.ts 'keeps a parent with no text above its nested list' asserts this on purpose, so revisit that test. Check lists also lose their checked state.
+- [ ] (bug, good next pick, after #109) Word export: Lexical nests a list in its own list item, so listItemsOf emits an empty bullet before every nested list; model.test.ts 'keeps a parent with no text above its nested list' asserts this on purpose, so revisit that test. Check lists also lose their checked state. In a numbered parent the empty item also uses up a number.
 - [ ] (enhancement, after #108) Word import: text typed while images upload is replaced and not in the recovery point; take the recovery point after the uploads, or lock the editor meanwhile.
 
 ## History
@@ -78,6 +77,7 @@
 - 2026-12-21 | enhancement | enhancement/image-node-html | https://github.com/hawk-doc/hawkdoc/pull/106 | merged (ImageNode importDOM/exportDOM; lib/imageSrc.ts accepts http(s)/root-relative only; tests in ImageNode.html.test.ts to avoid clash with #77; #105 merged, #75/#77/#98/#102/#103/#84/#88 still open; test run of the schedule)
 - 2026-12-22 | bug | bug/docx-export-line-breaks | https://github.com/hawk-doc/hawkdoc/pull/107 | merged (DOCX export: newline -> w:br in textRuns, cellRunsOf separates blocks in a table cell; #106 merged, #75/#77/#98/#102/#103/#84/#88 still open; test run of the schedule)
 - 2026-12-23 | enhancement | enhancement/docx-import-images | https://github.com/hawk-doc/hawkdoc/pull/108 | open, awaiting owner review (DOCX import uploads embedded images via /api/uploads, lib/docx/embeddedImages.ts + liftBlock.ts; #107 merged, #75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
+- 2026-12-24 | bug | bug/docx-export-list-numbering | https://github.com/hawk-doc/hawkdoc/pull/109 | open, awaiting owner review (DOCX export: one numbering definition per ordered list, honours start; #108/#75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -128,3 +128,4 @@
 - 2026-12-21: Setup prompt fired again (push OK; no duplicate routine created). When an open PR adds `X.test.tsx`, put new tests in `X.<topic>.test.ts` to avoid add/add conflicts. Web tests now 378.
 - 2026-12-22: Setup prompt fired again (push OK; no duplicate routine created). lib/docx/ is not touched by any open PR and still has bugs (see backlog). docx lib: newlines in TextRun text are not breaks, use `break: 1`. Run lint/typecheck/web tests in parallel, then build/api tests: all in ~1-2 min. Web tests now 381.
 - 2026-12-23: Setup prompt fired again (push OK; the routine already exists, no duplicate created). Post-process mammoth's HTML instead of using its convertImage hook: easier to test and dedupe. Block nodes inside <p>/<li> must be lifted with `liftBlock` before $generateNodesFromDOM. Run web checks and api tests in parallel (start postgres/redis first). Web tests now 390.
+- 2026-12-24: Setup prompt fired again (push OK; routine exists, no duplicate created). docx lib's numbering `instance` only overrides level 0, so nested lists need their own `reference`. `soffice --headless --convert-to pdf` + `pdftotext` are in the sandbox: use them to check real .docx output. Web tests now 383 (dev without #108).
