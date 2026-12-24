@@ -5,6 +5,7 @@ import {
   ExternalHyperlink,
   HeadingLevel,
   ImageRun,
+  LevelFormat,
   Packer,
   PageBreak,
   Paragraph,
@@ -22,9 +23,29 @@ const HEADINGS = {
   3: HeadingLevel.HEADING_3,
 } as const;
 
-/** Word's built-in list styles, referenced by the list blocks below */
+/** Numbering definitions, referenced by the list blocks below */
 const BULLET_REFERENCE = 'hawkdoc-bullets';
-const NUMBER_REFERENCE = 'hawkdoc-numbers';
+/** Word keeps one count per definition, so every ordered list needs its own */
+const numberReference = (list: string) => `hawkdoc-numbers-${list}`;
+const LIST_LEVELS = [0, 1, 2, 3, 4];
+
+function numberingConfig(blocks: Block[]) {
+  const starts = new Map<string, number>();
+  for (const block of blocks) {
+    if (block.kind === 'listItem' && block.ordered) starts.set(block.list, block.start);
+  }
+  const paragraphStyle = (level: number) => ({ paragraph: { indent: { left: 360 * (level + 1), hanging: 260 } } });
+  return [
+    {
+      reference: BULLET_REFERENCE,
+      levels: LIST_LEVELS.map((level) => ({ level, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: paragraphStyle(level) })),
+    },
+    ...[...starts].map(([list, start]) => ({
+      reference: numberReference(list),
+      levels: LIST_LEVELS.map((level) => ({ level, start, format: LevelFormat.DECIMAL, text: `%${level + 1}.`, alignment: AlignmentType.LEFT, style: paragraphStyle(level) })),
+    })),
+  ];
+}
 
 function textRuns(runs: Run[]): (TextRun | ExternalHyperlink)[] {
   return runs.flatMap<TextRun | ExternalHyperlink>((run) => {
@@ -129,7 +150,7 @@ async function elementFor(block: Block): Promise<(Paragraph | Table)[]> {
     case 'listItem':
       return [new Paragraph({
         children: textRuns(block.runs),
-        numbering: { reference: block.ordered ? NUMBER_REFERENCE : BULLET_REFERENCE, level: Math.min(block.level, 4) },
+        numbering: { reference: block.ordered ? numberReference(block.list) : BULLET_REFERENCE, level: Math.min(block.level, 4) },
       })];
     case 'code':
       // One paragraph per line keeps the line breaks Word expects
@@ -165,12 +186,7 @@ export async function buildDocument(blocks: Block[], title: string): Promise<Doc
 
   return new Document({
     title: title || 'Untitled',
-    numbering: {
-      config: [
-        { reference: BULLET_REFERENCE, levels: [0, 1, 2, 3, 4].map((level) => ({ level, format: 'bullet', text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360 * (level + 1), hanging: 260 } } } })) },
-        { reference: NUMBER_REFERENCE, levels: [0, 1, 2, 3, 4].map((level) => ({ level, format: 'decimal', text: `%${level + 1}.`, alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360 * (level + 1), hanging: 260 } } } })) },
-      ],
-    },
+    numbering: { config: numberingConfig(blocks) },
     sections: [{ children: body }],
   });
 }

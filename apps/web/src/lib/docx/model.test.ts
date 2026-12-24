@@ -75,7 +75,7 @@ describe('document model', () => {
     expect(blocks).toEqual<Block[]>([
       { kind: 'listItem', ordered: false, level: 0, runs: [{ text: 'one' }] },
       { kind: 'listItem', ordered: false, level: 0, runs: [{ text: 'two' }] },
-      { kind: 'listItem', ordered: true, level: 1, runs: [{ text: 'nested' }] },
+      { kind: 'listItem', ordered: true, list: '0.1.0', start: 1, level: 1, runs: [{ text: 'nested' }] },
     ]);
   });
 
@@ -88,7 +88,18 @@ describe('document model', () => {
       }],
     }))).toEqual<Block[]>([
       { kind: 'listItem', ordered: false, level: 0, runs: [] },
-      { kind: 'listItem', ordered: true, level: 1, runs: [{ text: 'nested' }] },
+      { kind: 'listItem', ordered: true, list: '0.0.0', start: 1, level: 1, runs: [{ text: 'nested' }] },
+    ]);
+  });
+
+  it('tells ordered lists apart and keeps their start number', () => {
+    const list = (value: string, start?: number) => ({
+      type: 'list', listType: 'number', start, children: [{ type: 'listitem', children: [text(value)] }],
+    });
+    expect(toBlocks(state(list('a'), para(text('between')), list('b', 5)))).toEqual<Block[]>([
+      { kind: 'listItem', ordered: true, list: '0', start: 1, level: 0, runs: [{ text: 'a' }] },
+      { kind: 'paragraph', runs: [{ text: 'between' }] },
+      { kind: 'listItem', ordered: true, list: '2', start: 5, level: 0, runs: [{ text: 'b' }] },
     ]);
   });
 
