@@ -1,5 +1,6 @@
 import {
   DecoratorNode,
+  type DOMExportOutput,
   type LexicalNode,
   type NodeKey,
   type SerializedLexicalNode,
@@ -43,6 +44,15 @@ export class TemplateVariableNode extends DecoratorNode<ReactNode> {
       version: 1,
       variableName: this.__variableName,
     };
+  }
+
+  // The chip is drawn by React in decorate(), so the default (createDOM) would
+  // leave an empty span in HTML exports and in HTML put on the clipboard.
+  exportDOM(): DOMExportOutput {
+    const element = document.createElement('span');
+    element.className = 'template-variable';
+    element.textContent = this.getTextContent();
+    return { element };
   }
 
   createDOM(): HTMLElement {
