@@ -100,11 +100,12 @@ function headingLevel(tag: string | undefined): 1 | 2 | 3 {
 /** Flattens a list; `path` is its position in the document, which tells ordered lists apart */
 function listItemsOf(node: LexicalNode, level: number, path: string): Block[] {
   return (node.children ?? []).flatMap<Block>((item, index) => {
-    // A nested list arrives as a child of its list item
+    // Lexical wraps a nested list in a list item of its own. That wrapper shows no
+    // marker in the editor, so only items with text become blocks.
     const nested = (item.children ?? []).filter((c) => c.type === 'list');
     const ownRuns = runsOf({ ...item, children: (item.children ?? []).filter((c) => c.type !== 'list') });
     const blocks: Block[] = [];
-    if (ownRuns.length || nested.length) {
+    if (ownRuns.length) {
       blocks.push(node.listType === 'number'
         ? { kind: 'listItem', ordered: true, list: path, start: node.start ?? 1, level, runs: ownRuns }
         : { kind: 'listItem', ordered: false, level, runs: ownRuns });

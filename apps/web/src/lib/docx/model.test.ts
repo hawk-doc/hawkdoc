@@ -79,16 +79,22 @@ describe('document model', () => {
     ]);
   });
 
-  it('keeps a parent with no text above its nested list', () => {
+  it('adds no empty item for the list item that only wraps a nested list', () => {
+    const item = (...children: unknown[]) => ({ type: 'listitem', children });
     expect(toBlocks(state({
-      type: 'list', listType: 'bullet', children: [{
-        type: 'listitem', children: [{
-          type: 'list', listType: 'number', children: [{ type: 'listitem', children: [text('nested')] }],
-        }],
-      }],
+      type: 'list', listType: 'number', children: [
+        item(text('one')),
+        item({ type: 'list', listType: 'bullet', children: [
+          item(text('nested')),
+          item({ type: 'list', listType: 'bullet', children: [item(text('deeper'))] }),
+        ] }),
+        item(text('two')),
+      ],
     }))).toEqual<Block[]>([
-      { kind: 'listItem', ordered: false, level: 0, runs: [] },
-      { kind: 'listItem', ordered: true, list: '0.0.0', start: 1, level: 1, runs: [{ text: 'nested' }] },
+      { kind: 'listItem', ordered: true, list: '0', start: 1, level: 0, runs: [{ text: 'one' }] },
+      { kind: 'listItem', ordered: false, level: 1, runs: [{ text: 'nested' }] },
+      { kind: 'listItem', ordered: false, level: 2, runs: [{ text: 'deeper' }] },
+      { kind: 'listItem', ordered: true, list: '0', start: 1, level: 0, runs: [{ text: 'two' }] },
     ]);
   });
 
