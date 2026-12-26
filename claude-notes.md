@@ -24,7 +24,8 @@
 - [ ] (enhancement) There is NO Markdown import (paste/.md file) at all; a `.md` import via $convertFromMarkdownString + MARKDOWN_SHORTCUT_TRANSFORMERS (+ image transformer with real regExp) would be a feature.
 
 - [ ] (bug, after #103) PDF formatting item above conflicts with open #103 on DocumentPDF.tsx; wait for it to merge.
-- [ ] (bug, good next pick; #109 merged) Word export: Lexical nests a list in its own list item, so listItemsOf emits an empty bullet before every nested list; model.test.ts 'keeps a parent with no text above its nested list' asserts this on purpose, so revisit that test. Check lists also lose their checked state. In a numbered parent the empty item also uses up a number.
+- [ ] (bug) Word export: check lists lose their checked state (model.ts treats `check` as bullet; the editor has no CheckListPlugin, so low priority).
+- [ ] (enhancement, good next pick) No Tab/Shift+Tab list indentation: nothing dispatches INDENT_CONTENT_COMMAND, so nested lists only come from paste or Word import. Add TabIndentationPlugin (or a list-only handler, so Tab can still leave the editor).
 - [ ] (enhancement, after #108) Word import: text typed while images upload is replaced and not in the recovery point; take the recovery point after the uploads, or lock the editor meanwhile.
 - [ ] (chore) `@lexical/html` is imported by web src (docxImport, htmlExport) but not listed in apps/web/package.json.
 
@@ -78,7 +79,8 @@
 - 2026-12-22 | bug | bug/docx-export-line-breaks | https://github.com/hawk-doc/hawkdoc/pull/107 | merged (DOCX export: newline -> w:br in textRuns, cellRunsOf separates blocks in a table cell; #106 merged, #75/#77/#98/#102/#103/#84/#88 still open; test run of the schedule)
 - 2026-12-23 | enhancement | enhancement/docx-import-images | https://github.com/hawk-doc/hawkdoc/pull/108 | open, awaiting owner review (DOCX import uploads embedded images via /api/uploads, lib/docx/embeddedImages.ts + liftBlock.ts; #107 merged, #75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
 - 2026-12-24 | bug | bug/docx-export-list-numbering | https://github.com/hawk-doc/hawkdoc/pull/109 | merged (DOCX export: one numbering definition per ordered list, honours start; #108/#75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
-- 2026-12-25 | enhancement | enhancement/clean-html-export | https://github.com/hawk-doc/hawkdoc/pull/110 | open, awaiting owner review ($exportHtmlBody in lib/htmlExport.ts replaces root.innerHTML; TemplateVariableNode.exportDOM; #109 merged, #108/#75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
+- 2026-12-25 | enhancement | enhancement/clean-html-export | https://github.com/hawk-doc/hawkdoc/pull/110 | merged ($exportHtmlBody in lib/htmlExport.ts replaces root.innerHTML; TemplateVariableNode.exportDOM; #109 merged, #108/#75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
+- 2026-12-26 | bug | bug/docx-export-nested-lists | https://github.com/hawk-doc/hawkdoc/pull/111 | open, awaiting owner review (DOCX export: wrapper list item of a nested list no longer becomes an empty item; #108/#103/#102/#98/#88 still open; scheduled run)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -131,3 +133,4 @@
 - 2026-12-23: Setup prompt fired again (push OK; the routine already exists, no duplicate created). Post-process mammoth's HTML instead of using its convertImage hook: easier to test and dedupe. Block nodes inside <p>/<li> must be lifted with `liftBlock` before $generateNodesFromDOM. Run web checks and api tests in parallel (start postgres/redis first). Web tests now 390.
 - 2026-12-24: Setup prompt fired again (push OK; routine exists, no duplicate created). docx lib's numbering `instance` only overrides level 0, so nested lists need their own `reference`. `soffice --headless --convert-to pdf` + `pdftotext` are in the sandbox: use them to check real .docx output. Web tests now 383 (dev without #108).
 - 2026-12-25: Setup prompt fired again (push OK; routine already exists, no duplicate created). Lexical HTML nests bold italic as `<i><b><strong>`: never drop an outer tag without checking for its own twin. Real-app check: vite on a spare port + Playwright typing + `waitForEvent('download')` works without login or the API. Web tests now 390.
+- 2026-12-26: Setup prompt fired again (push OK; routine already exists, no duplicate created). Check that a PR's manual test steps are possible in the app (grep for the command) before writing them. Before/after .docx check: `npx tsx` script importing render.ts + model.ts from dev and branch, then soffice + pdftotext. Web tests 390.
