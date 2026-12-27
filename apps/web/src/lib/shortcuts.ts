@@ -95,5 +95,6 @@ export const SHORTCUT_GROUPS: { heading: string; shortcuts: Shortcut[] }[] = [
 export const TYPED_HINTS: { keys: string; label: string }[] = [
   { keys: '/', label: 'Open the block menu' },
   { keys: '{{ }}', label: 'Insert a template variable' },
+  { keys: 'Tab', label: 'Indent a list item (with Shift: outdent)' },
   { keys: 'Esc', label: 'Close a panel, or leave focus mode' },
 ];

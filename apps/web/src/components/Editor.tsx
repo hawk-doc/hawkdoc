@@ -22,6 +22,7 @@ import { BubbleMenu } from './BubbleMenu';
 import { CodeBlockPlugin } from './CodeBlockPlugin';
 import type { CollabStatus } from './CollaborationPlugin';
 import { $replaceTemplateVariableBeforeCaret, templateVariableEndingAt } from '../lib/templateVariables';
+import { ListIndentPlugin } from './ListIndentPlugin';
 import { TablePlugin } from './TablePlugin';
 import { FindReplacePlugin } from './FindReplacePlugin';
 import { DocumentStats } from './DocumentStats';
@@ -381,6 +382,7 @@ export function Editor({ docId, title, onTitleChange, collabToken, collabUser }:
 
                   <AutoFocusPlugin />
                   <ListPlugin />
+                  <ListIndentPlugin />
                   <LinkPlugin />
                   <HorizontalRulePlugin />
                   <MarkdownShortcutPlugin transformers={MARKDOWN_SHORTCUT_TRANSFORMERS} />
