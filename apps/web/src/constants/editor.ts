@@ -21,7 +21,7 @@ export const EDITOR_THEME = {
     code: 'editor-inline-code',
   },
   heading: { h1: 'editor-h1', h2: 'editor-h2', h3: 'editor-h3' },
-  list: { ul: 'editor-ul', ol: 'editor-ol', listitem: 'editor-li' },
+  list: { ul: 'editor-ul', ol: 'editor-ol', listitem: 'editor-li', nested: { listitem: 'editor-li-nested' } },
   quote: 'editor-quote',
   code: 'editor-code',
   link: 'editor-link',

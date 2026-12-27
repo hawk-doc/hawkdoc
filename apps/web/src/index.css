@@ -49,6 +49,10 @@
   .editor-li {
     @apply my-0.5;
   }
+  /* The item Lexical wraps a nested list in; its own marker would be a stray bullet */
+  .editor-li-nested {
+    @apply list-none;
+  }
 
   /* Quote */
   .editor-quote {

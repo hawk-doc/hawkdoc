@@ -27,6 +27,9 @@ export const HTML_EXPORT_STYLES = [
   'p,ul,ol,blockquote,pre,table{margin:0 0 1em}',
   // Keeps repeated spaces and tabs, which the editor also shows as typed
   'p,h1,h2,h3,li,blockquote{white-space:pre-wrap}',
+  // The item that only wraps a nested list; its own marker would be a stray bullet
+  'li:has(>ul:first-child,>ol:first-child){list-style:none}',
+  'li>ul,li>ol{margin-bottom:0}',
   'a{color:#2563eb}',
   'img{max-width:100%;height:auto}',
   'blockquote{margin-left:0;padding-left:1em;border-left:3px solid #d1d5db;color:#4b5563}',
