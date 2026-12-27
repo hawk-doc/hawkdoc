@@ -5,7 +5,7 @@
 - API entry: `apps/api/src/index.ts`, app in `app.ts`, routes in `routes/{auth,documents,uploads}.ts`, `versions.ts` (Yjs delta history), `hocuspocus.ts`, `redis.ts`, schema `schema.sql`.
 - Web: `apps/web/src` (components, hooks, lib/{docx,versions}, context/AuthContext).
 - Branches: PR to `dev`, never `main`. Prefixes `enhancement/`, `bug/`, `feature/`. PR template at `.github/PULL_REQUEST_TEMPLATE.md`; update `CHANGELOG.md` [Unreleased] (### Fixed / ### Added).
-- Commands (repo root): `npm ci` | `npm run lint` | `npm run typecheck` | `npm run build` | `npm test --workspaces --if-present` (pipe to `tail`; web = 390 tests, api = 131).
+- Commands (repo root): `npm ci` | `npm run lint` | `npm run typecheck` | `npm run build` | `npm test --workspaces --if-present` (pipe to `tail`; web = 403 tests, api = 131).
 - API tests are integration tests and need PostgreSQL + Redis. In the cloud sandbox (root, no docker) this works:
   `service postgresql start; su postgres -c "psql -c \"CREATE USER hawkdoc PASSWORD 'password' SUPERUSER\" -c 'CREATE DATABASE hawkdoc OWNER hawkdoc'"; PGPASSWORD=password psql -h 127.0.0.1 -U hawkdoc hawkdoc -f apps/api/src/schema.sql; redis-server --daemonize yes`
 - Commit hook (husky + lint-staged) runs typecheck + eslint; commits are slow-ish but fine.
@@ -25,7 +25,8 @@
 
 - [ ] (bug, after #103) PDF formatting item above conflicts with open #103 on DocumentPDF.tsx; wait for it to merge.
 - [ ] (bug) Word export: check lists lose their checked state (model.ts treats `check` as bullet; the editor has no CheckListPlugin, so low priority).
-- [ ] (enhancement, good next pick) No Tab/Shift+Tab list indentation: nothing dispatches INDENT_CONTENT_COMMAND, so nested lists only come from paste or Word import. Add TabIndentationPlugin (or a list-only handler, so Tab can still leave the editor).
+- [ ] (bug, good next pick) Tab in a code block leaves the editor: `registerCodeHighlighting` (@lexical/code) is never called, so there is no Tab handling or syntax highlighting. Add a Tab handler for code blocks (see lib/listIndent.ts from PR #112).
+- [ ] (enhancement, after #112) Tab on a list item with nested children puts it on their level (Lexical default) instead of moving the children along.
 - [ ] (enhancement, after #108) Word import: text typed while images upload is replaced and not in the recovery point; take the recovery point after the uploads, or lock the editor meanwhile.
 - [ ] (chore) `@lexical/html` is imported by web src (docxImport, htmlExport) but not listed in apps/web/package.json.
 
@@ -81,6 +82,7 @@
 - 2026-12-24 | bug | bug/docx-export-list-numbering | https://github.com/hawk-doc/hawkdoc/pull/109 | merged (DOCX export: one numbering definition per ordered list, honours start; #108/#75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
 - 2026-12-25 | enhancement | enhancement/clean-html-export | https://github.com/hawk-doc/hawkdoc/pull/110 | merged ($exportHtmlBody in lib/htmlExport.ts replaces root.innerHTML; TemplateVariableNode.exportDOM; #109 merged, #108/#75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
 - 2026-12-26 | bug | bug/docx-export-nested-lists | https://github.com/hawk-doc/hawkdoc/pull/111 | open, awaiting owner review (DOCX export: wrapper list item of a nested list no longer becomes an empty item; #108/#103/#102/#98/#88 still open; scheduled run)
+- 2026-12-27 | enhancement | enhancement/list-tab-indent | https://github.com/hawk-doc/hawkdoc/pull/112 | open, awaiting owner review (Tab/Shift+Tab list indent via lib/listIndent.ts + ListIndentPlugin, max 5 levels; nested wrapper li marker hidden in editor + HTML export; #111/#108/#103/#102/#98 still open; scheduled run)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -134,3 +136,4 @@
 - 2026-12-24: Setup prompt fired again (push OK; routine exists, no duplicate created). docx lib's numbering `instance` only overrides level 0, so nested lists need their own `reference`. `soffice --headless --convert-to pdf` + `pdftotext` are in the sandbox: use them to check real .docx output. Web tests now 383 (dev without #108).
 - 2026-12-25: Setup prompt fired again (push OK; routine already exists, no duplicate created). Lexical HTML nests bold italic as `<i><b><strong>`: never drop an outer tag without checking for its own twin. Real-app check: vite on a spare port + Playwright typing + `waitForEvent('download')` works without login or the API. Web tests now 390.
 - 2026-12-26: Setup prompt fired again (push OK; routine already exists, no duplicate created). Check that a PR's manual test steps are possible in the app (grep for the command) before writing them. Before/after .docx check: `npx tsx` script importing render.ts + model.ts from dev and branch, then soffice + pdftotext. Web tests 390.
+- 2026-12-27: Setup prompt fired again (push OK; routine already exists, no duplicate created). lint-staged stashes unstaged files: don't commit while build/tests run. Vite + Playwright found focus and Tab behaviour jsdom can't show. Run lint/typecheck/web tests/e2e in one parallel batch, build/api tests in the next. Web tests now 403.
