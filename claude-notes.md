@@ -25,10 +25,11 @@
 
 - [ ] (bug, after #103) PDF formatting item above conflicts with open #103 on DocumentPDF.tsx; wait for it to merge.
 - [ ] (bug) Word export: check lists lose their checked state (model.ts treats `check` as bullet; the editor has no CheckListPlugin, so low priority).
-- [ ] (bug, good next pick) Tab in a code block leaves the editor: `registerCodeHighlighting` (@lexical/code) is never called, so there is no Tab handling or syntax highlighting. Add a Tab handler for code blocks (see lib/listIndent.ts from PR #112).
 - [ ] (enhancement, after #112) Tab on a list item with nested children puts it on their level (Lexical default) instead of moving the children along.
 - [ ] (enhancement, after #108) Word import: text typed while images upload is replaced and not in the recovery point; take the recovery point after the uploads, or lock the editor meanwhile.
 - [ ] (chore) `@lexical/html` is imported by web src (docxImport, htmlExport) but not listed in apps/web/package.json.
+- [ ] (enhancement, good next pick, after #113) Enter in a code block doesn't keep the line's indentation; `registerCodeHighlighting` is still never called, so no syntax highlighting either.
+- [ ] (enhancement, after #112 + #113) Shortcuts dialog: extend #112's 'Tab' row in TYPED_HINTS to mention code blocks.
 
 ## History
 - 2026-09-30 to 2026-10-31 (condensed; PRs at /pull/<n>): #27 bug/case-insensitive-email, #28 enhancement/reject-empty-document-update, #30 bug/require-auth-uploads, #31 enhancement/rate-limit-auth, #32 bug/trust-proxy-rate-limit, #34 enhancement/guard-prune-versions, #35 bug/surface-image-upload-errors, #36 enhancement/surface-export-errors, #39 bug/surface-copy-markdown-errors, #40 enhancement/surface-version-preview-errors, #41 bug/surface-version-preview-parse-errors, #45 enhancement/surface-create-document-error, #47 bug/editor-lexical-onerror, #48 enhancement/rate-limit-headers, #49 bug/limit-password-length, #50 enhancement/auth-password-length-hint, #51 bug/login-timing-unknown-email, #52 enhancement/document-allowed-origins, #53 bug/disconnect-keeps-updated-at, #54 enhancement/warn-empty-allowed-origins, #55 bug/trashed-doc-flush, #56 enhancement/hocuspocus-onchange-delta
@@ -83,6 +84,7 @@
 - 2026-12-25 | enhancement | enhancement/clean-html-export | https://github.com/hawk-doc/hawkdoc/pull/110 | merged ($exportHtmlBody in lib/htmlExport.ts replaces root.innerHTML; TemplateVariableNode.exportDOM; #109 merged, #108/#75/#77/#98/#102/#103/#84/#88 still open; scheduled run)
 - 2026-12-26 | bug | bug/docx-export-nested-lists | https://github.com/hawk-doc/hawkdoc/pull/111 | open, awaiting owner review (DOCX export: wrapper list item of a nested list no longer becomes an empty item; #108/#103/#102/#98/#88 still open; scheduled run)
 - 2026-12-27 | enhancement | enhancement/list-tab-indent | https://github.com/hawk-doc/hawkdoc/pull/112 | open, awaiting owner review (Tab/Shift+Tab list indent via lib/listIndent.ts + ListIndentPlugin, max 5 levels; nested wrapper li marker hidden in editor + HTML export; #111/#108/#103/#102/#98 still open; scheduled run)
+- 2026-12-28 | bug | bug/code-block-tab | https://github.com/hawk-doc/hawkdoc/pull/113 | open, awaiting owner review (Tab/Shift+Tab indent code via lib/codeIndent.ts, registered in CodeBlockPlugin; #112/#111/#108/#103/#102/#98/#88/#84/#77/#75/#67 still open; scheduled run)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -137,3 +139,4 @@
 - 2026-12-25: Setup prompt fired again (push OK; routine already exists, no duplicate created). Lexical HTML nests bold italic as `<i><b><strong>`: never drop an outer tag without checking for its own twin. Real-app check: vite on a spare port + Playwright typing + `waitForEvent('download')` works without login or the API. Web tests now 390.
 - 2026-12-26: Setup prompt fired again (push OK; routine already exists, no duplicate created). Check that a PR's manual test steps are possible in the app (grep for the command) before writing them. Before/after .docx check: `npx tsx` script importing render.ts + model.ts from dev and branch, then soffice + pdftotext. Web tests 390.
 - 2026-12-27: Setup prompt fired again (push OK; routine already exists, no duplicate created). lint-staged stashes unstaged files: don't commit while build/tests run. Vite + Playwright found focus and Tab behaviour jsdom can't show. Run lint/typecheck/web tests/e2e in one parallel batch, build/api tests in the next. Web tests now 403.
+- 2026-12-28: Setup prompt fired again (push OK; routine already exists, no duplicate created). Headless editors lose their selection between updates: read it in `editorState.read` or carry it over with `$setSelection(clone)`. In Playwright wait ~150ms between selection keys and commands. Web tests now 403 (dev without #112).
