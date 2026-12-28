@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { CodeNode } from '@lexical/code';
 import { Copy, Check, X } from 'lucide-react';
+import { registerCodeIndentation } from '../lib/codeIndent';
 
 const COPY_FEEDBACK_MS = 2000;
 
@@ -85,6 +86,8 @@ export function CodeBlockPlugin() {
   const [entries, setEntries] = useState<Map<string, { codeEl: HTMLElement; container: HTMLElement }>>(
     new Map(),
   );
+
+  useEffect(() => registerCodeIndentation(editor), [editor]);
 
   useEffect(() => {
     return editor.registerMutationListener(CodeNode, (mutations) => {
