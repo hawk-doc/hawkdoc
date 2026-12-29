@@ -118,7 +118,12 @@ export function InputDialog({
           className="w-full px-3 py-2 text-sm bg-white dark:bg-[#202124] text-notion-text dark:text-[#e8eaed] placeholder:text-notion-muted dark:placeholder:text-[#80868b] border border-notion-border dark:border-[#3c4043] rounded-lg outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-400 mb-3"
           onKeyDown={(e) => {
             if (isComposingKey(e)) return;
-            if (e.key === 'Enter') submit();
+            if (e.key === 'Enter') {
+              // Confirming hands focus back to the editor; without this the
+              // same key press then replaces the selected text with a new line
+              e.preventDefault();
+              submit();
+            }
             if (e.key === 'Escape') {
               // Keep the panel underneath (e.g. version history) from also
               // closing on the same press
