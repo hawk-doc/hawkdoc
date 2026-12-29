@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `POST /api/auth/login` and `/register` are rate limited per client IP (20 requests per 15 minutes each by default; `AUTH_RATE_LIMIT_MAX` and `AUTH_RATE_LIMIT_WINDOW_SEC`). Over the limit the API answers 429 with a `Retry-After` header. The counter is in memory, per API process
 
 ### Changed
+- Links typed without a scheme now work: in the link dialog `example.com` becomes `https://example.com`, `localhost:3000` becomes `http://localhost:3000` and an email address becomes a `mailto:` link. They used to be saved as typed, so the link opened a missing page inside HawkDoc
 - HTML export writes clean, semantic HTML built from the document instead of a copy of the live editor: no editor wrappers, classes or selection outlines. Underline and strikethrough now show in the exported file, page breaks start a new page when it is printed, and template variables keep their `{{name}}` text, also when copied as HTML
 - Images survive copy and paste as HTML: copying an image out of the editor now puts an `<img>` with its URL and alt text on the clipboard (it used to be an empty `<div>`), and pasting HTML with `http(s)` or `/uploads/...` images inserts image blocks instead of dropping them. Base64 `data:` images (e.g. embedded in .docx files) and other schemes are still skipped, since images are stored by URL only
 - Typing `---`, `***` or `___` followed by a space on an empty line now inserts a divider, as the slash menu's Divider shortcut promised (it used to stay as plain text). Markdown export and "Copy as Markdown" keep dividers as `***` instead of dropping them to a blank line
@@ -35,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The sign-in / sign-up modal is announced as a modal dialog named by its heading, keeps Tab focus inside itself while open, returns focus to what was focused before it opened, and its close button has an accessible name
 
 ### Fixed
+- Pressing Enter in the link dialog no longer deletes the selected text: the key press also reached the editor, which replaced the selection with a new line instead of linking it
 - Word (.docx) export: each numbered list counts on its own from its own start number. A second list used to continue the first one (3, 4, ...) and a list starting at 5 began at 1
 - Word export keeps line breaks: Shift+Enter breaks in paragraphs, headings, lists, quotes and table cells used to turn into a space in Word, and separate paragraphs or list items in one table cell ran together with nothing between them; each now starts on its own line
 - Page breaks survive Word import: a page break exported to .docx (or one made in Word with Ctrl+Enter) used to be dropped when the file was imported again; it now comes back as a page break, splitting the paragraph it sat in. Page breaks also copy and paste as page breaks instead of vanishing

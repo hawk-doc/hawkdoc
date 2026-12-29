@@ -31,6 +31,7 @@ import { uploadImage } from '../lib/documentApi';
 import { useAuth } from '../context/AuthContext';
 import { BLOCK_TYPES, FONT_FAMILIES, FONT_SIZES } from '../constants/editor';
 import { SHORTCUTS, hintFor } from '../lib/shortcuts';
+import { completeLinkUrl } from '../lib/linkUrl';
 import { $readSelectionFormat, sameFormat, EMPTY_FORMAT } from '../lib/selectionFormat';
 import type { BlockType, EditorToolbarProps } from '../interfaces';
 import {
@@ -361,7 +362,7 @@ export function EditorToolbar({ editor, onExportPDF, onExportDOCX, onImportDOCX,
         placeholder="https://..."
         confirmLabel="Insert"
         onConfirm={(url) => {
-          editor.dispatchCommand(TOGGLE_LINK_COMMAND, url);
+          editor.dispatchCommand(TOGGLE_LINK_COMMAND, completeLinkUrl(url));
           setLinkDialogOpen(false);
           editor.focus();
         }}

@@ -8,7 +8,7 @@ import {
   FORMAT_TEXT_COMMAND,
   type LexicalEditor,
 } from 'lexical';
-import { LinkNode } from '@lexical/link';
+import { LinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { BubbleMenu } from './BubbleMenu';
 
 let rect = { top: 300, left: 100, width: 80, height: 20 };
@@ -162,6 +162,16 @@ describe('BubbleMenu accessibility', () => {
     fireEvent.click(bold, { detail: 1 });
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(dispatch).toHaveBeenCalledWith(FORMAT_TEXT_COMMAND, 'bold');
+  });
+
+  it('completes a bare domain typed into the link dialog', () => {
+    render(<BubbleMenu editor={editor} />);
+    act(() => selectText(editor));
+    const dispatch = vi.spyOn(editor, 'dispatchCommand');
+    fireEvent.click(screen.getByRole('button', { name: 'Link' }), { detail: 0 });
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(dispatch).toHaveBeenCalledWith(TOGGLE_LINK_COMMAND, 'https://example.com');
   });
 
   it('opens the link dialog when Link is activated from the keyboard', () => {

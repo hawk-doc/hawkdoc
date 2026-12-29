@@ -88,6 +88,14 @@ describe('InputDialog', () => {
     expect(onConfirm).toHaveBeenCalledWith('へんすう');
   });
 
+  it('consumes the Enter that confirms, so the refocused editor does not get it too', () => {
+    const onConfirm = vi.fn();
+    render(<InputDialog title="Insert link" placeholder="https://…" defaultValue="x" onConfirm={onConfirm} onCancel={vi.fn()} />);
+    // fireEvent returns false when the default action was prevented
+    expect(fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })).toBe(false);
+    expect(onConfirm).toHaveBeenCalledWith('x');
+  });
+
   it('keeps Tab inside the dialog, wrapping both ways', () => {
     render(<InputDialog title="Insert link" placeholder="x" confirmLabel="Insert" onConfirm={vi.fn()} onCancel={vi.fn()} />);
     const input = screen.getByRole('textbox', { name: 'Insert link' });
