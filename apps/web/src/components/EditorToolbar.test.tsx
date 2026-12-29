@@ -13,6 +13,7 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { $createHeadingNode } from '@lexical/rich-text';
+import { TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { EditorToolbar } from './EditorToolbar';
 import { AuthProvider } from '../context/AuthContext';
 import { EDITOR_NODES } from '../constants/editor';
@@ -192,6 +193,18 @@ describe('EditorToolbar shortcut hints', () => {
     expect(screen.getByTitle('Bold (Ctrl+B)')).toBeTruthy();
     expect(screen.getByTitle('Redo (Ctrl+Shift+Z)')).toBeTruthy();
     expect(screen.queryByTitle('Bold (⌘B)')).toBeNull();
+  });
+});
+
+describe('EditorToolbar link dialog', () => {
+  it('completes a bare domain before inserting the link', () => {
+    const editor = makeEditor();
+    mountToolbar(editor);
+    const dispatch = vi.spyOn(editor, 'dispatchCommand');
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Link' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Insert link' }), { target: { value: 'example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(dispatch).toHaveBeenCalledWith(TOGGLE_LINK_COMMAND, 'https://example.com');
   });
 });
 

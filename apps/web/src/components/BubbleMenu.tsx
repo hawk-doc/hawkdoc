@@ -11,6 +11,7 @@ import { TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { Bold, Italic, Underline, Strikethrough, Code2, Link } from 'lucide-react';
 import { $readSelectionFormat, sameFormat, EMPTY_FORMAT } from '../lib/selectionFormat';
 import { hintFor, SHORTCUTS } from '../lib/shortcuts';
+import { completeLinkUrl } from '../lib/linkUrl';
 
 interface Point {
   top: number;
@@ -110,7 +111,7 @@ export function BubbleMenu({ editor }: BubbleMenuProps) {
         placeholder="https://..."
         confirmLabel="Insert"
         onConfirm={(url) => {
-          editor.dispatchCommand(TOGGLE_LINK_COMMAND, url);
+          editor.dispatchCommand(TOGGLE_LINK_COMMAND, completeLinkUrl(url));
           setLinkDialogOpen(false);
         }}
         onCancel={() => setLinkDialogOpen(false)}
