@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 type UpdateListener = (payload: { editorState: { read: (fn: () => void) => void } }) => void;
@@ -9,6 +9,8 @@ cellElement.getBoundingClientRect = () => ({
   top: 200, right: 300, bottom: 230, left: 200, width: 100, height: 30, x: 200, y: 200, toJSON: () => ({}),
 });
 
+let keyDown: (event: KeyboardEvent) => boolean = () => false;
+
 const fakeEditor = {
   registerUpdateListener: (listener: UpdateListener) => {
     listeners.push(listener);
@@ -18,6 +20,13 @@ const fakeEditor = {
   },
   getElementByKey: () => cellElement,
   update: vi.fn(),
+  focus: vi.fn(),
+  registerCommand: (_command: unknown, handler: (event: KeyboardEvent) => boolean) => {
+    keyDown = handler;
+    return () => {
+      keyDown = () => false;
+    };
+  },
 };
 
 let inCell = true;
@@ -43,6 +52,8 @@ vi.mock('@lexical/table', () => ({
 vi.mock('lexical', () => ({
   $getSelection: () => ({ anchor: { getNode: () => ({}) } }),
   $isRangeSelection: () => true,
+  COMMAND_PRIORITY_HIGH: 3,
+  KEY_DOWN_COMMAND: 'KEY_DOWN_COMMAND',
 }));
 
 import { TablePlugin } from './TablePlugin';
@@ -96,5 +107,79 @@ describe('TablePlugin action menu', () => {
     });
     expect(event.defaultPrevented).toBe(true);
     expect(fakeEditor.update).toHaveBeenCalledTimes(1);
+  });
+
+  describe('from the keyboard', () => {
+    const altF10 = () => new KeyboardEvent('keydown', { key: 'F10', altKey: true, cancelable: true });
+    const button = (name: string) => screen.getByRole('button', { name });
+
+    function openMenu() {
+      fakeEditor.update.mockClear();
+      fakeEditor.focus.mockClear();
+      render(<TablePlugin />);
+      emitUpdate();
+    }
+
+    it('moves focus to the first action with Alt+F10', () => {
+      openMenu();
+      const event = altF10();
+      expect(keyDown(event)).toBe(true);
+      expect(event.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(button('Add row below'));
+    });
+
+    it('leaves Alt+F10 alone outside a table, and other keys alone inside one', () => {
+      inCell = false;
+      openMenu();
+      expect(keyDown(altF10())).toBe(false);
+
+      inCell = true;
+      emitUpdate();
+      expect(keyDown(new KeyboardEvent('keydown', { key: 'F10' }))).toBe(false);
+    });
+
+    it('moves between actions with the arrow keys, Home and End, wrapping around', () => {
+      openMenu();
+      button('Add row below').focus();
+      const press = (key: string) => fireEvent.keyDown(document.activeElement as Element, { key });
+
+      press('ArrowRight');
+      expect(document.activeElement).toBe(button('Add column right'));
+      press('End');
+      expect(document.activeElement).toBe(button('Delete column'));
+      press('ArrowRight');
+      expect(document.activeElement).toBe(button('Add row below'));
+      press('ArrowLeft');
+      expect(document.activeElement).toBe(button('Delete column'));
+      press('Home');
+      expect(document.activeElement).toBe(button('Add row below'));
+    });
+
+    it('runs the action once on Enter or Space and returns to the editor', () => {
+      openMenu();
+      fireEvent.click(button('Add row below'), { detail: 0 });
+      expect(fakeEditor.update).toHaveBeenCalledTimes(1);
+      expect(fakeEditor.focus).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not run the action twice for a mouse click', () => {
+      openMenu();
+      fireEvent.mouseDown(button('Add row below'));
+      fireEvent.click(button('Add row below'), { detail: 1 });
+      expect(fakeEditor.update).toHaveBeenCalledTimes(1);
+      expect(fakeEditor.focus).not.toHaveBeenCalled();
+    });
+
+    it('returns to the editor on Escape without passing it on', () => {
+      openMenu();
+      const onDocumentKeyDown = vi.fn();
+      document.addEventListener('keydown', onDocumentKeyDown);
+      fireEvent.keyDown(button('Delete row'), { key: 'Escape' });
+      document.removeEventListener('keydown', onDocumentKeyDown);
+
+      expect(fakeEditor.focus).toHaveBeenCalledTimes(1);
+      expect(fakeEditor.update).not.toHaveBeenCalled();
+      expect(onDocumentKeyDown).not.toHaveBeenCalled();
+    });
   });
 });

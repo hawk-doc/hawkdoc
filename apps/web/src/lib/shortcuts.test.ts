@@ -39,6 +39,11 @@ describe('shortcut labels', () => {
     expect(hintFor(SHORTCUTS.redo, OTHER)).toBe('Redo (Ctrl+Shift+Z)');
   });
 
+  it('spells out alt', () => {
+    expect(hintFor(SHORTCUTS.tableActions, APPLE)).toBe('Table actions (in a table) (⌥F10)');
+    expect(keysOf(SHORTCUTS.tableActions, OTHER)).toEqual(['Alt', 'F10']);
+  });
+
   it('leaves multi-character keys as they are', () => {
     const escape: Shortcut = { key: 'Escape', label: 'Close' };
     expect(keysOf(escape, APPLE)).toEqual(['Escape']);
