@@ -19,7 +19,7 @@
 - [ ] (enhancement) Consider a Redis-backed rate limiter for multi-instance deployments (`TRUST_PROXY` env now exists, PR #32).
 - [ ] (enhancement, blocked on PR #84) Sidebar document list: arrow-key (roving tabindex) navigation so Tab doesn't stop on every document (follow-up to PR #84).
 - [ ] (enhancement, after #88) One-off migration/backfill to flatten line breaks in existing `documents.title` rows.
-- [ ] (enhancement) EditorToolbar Btn is keyboard-activatable since #98 (click with detail===0). Apply the same to EditorToolbar's custom buttons (BubbleMenu done in #100; remaining: text/highlight color, More options), and the table menu; toolbars still lack arrow-key roving focus.
+- [ ] (enhancement) EditorToolbar Btn is keyboard-activatable since #98 (click with detail===0). Apply the same to EditorToolbar's custom buttons (BubbleMenu done in #100; remaining: text/highlight color, More options); toolbars other than the table menu (#116) still lack arrow-key roving focus.
 - [ ] (enhancement) DOCX/Markdown import still leave raw `{{name}}` as text; reuse `$replaceTemplateVariablesInNodes` from lib/templateVariables.ts (PR #102) after import.
 - [ ] (bug) PDF export (DocumentPDF.tsx): text formatting (bold/italic/links) ignored, headings/quotes/table cells flatten inline nodes to plain text; quote uses inline style object.
 - [ ] (enhancement) There is NO Markdown import (paste/.md file) at all; a `.md` import via $convertFromMarkdownString + MARKDOWN_SHORTCUT_TRANSFORMERS (+ image transformer with real regExp) would be a feature.
@@ -32,6 +32,7 @@
 - [ ] (enhancement, good next pick, after #113) Enter in a code block doesn't keep the line's indentation; `registerCodeHighlighting` is still never called, so no syntax highlighting either.
 - [ ] (enhancement, after #112 + #113) Shortcuts dialog: extend #112's 'Tab' row in TYPED_HINTS to mention code blocks.
 - [ ] (enhancement, after #114) Pasting a URL over selected text should link it: pass `validateUrl` to LinkPlugin in Editor.tsx (note: validateUrl also gates TOGGLE_LINK_COMMAND strings, so it must accept mailto:, /paths, #anchors).
+- [ ] (chore, after #98 + #114 + #116) The 'mousedown + click detail===0' handler is repeated in BubbleMenu, EditorToolbar and TablePlugin: share one helper.
 - [ ] (enhancement) Links can't be edited, only removed: the Link button on an existing link could open InputDialog prefilled with its URL.
 
 ## History
@@ -67,6 +68,7 @@
 - 2026-12-28 | bug | bug/code-block-tab | https://github.com/hawk-doc/hawkdoc/pull/113 | open, awaiting owner review (Tab/Shift+Tab indent code via lib/codeIndent.ts, registered in CodeBlockPlugin; #112/#111/#108/#103/#102/#98/#88/#84/#77/#75/#67 still open; scheduled run)
 - 2026-12-29 | enhancement | enhancement/complete-link-urls | https://github.com/hawk-doc/hawkdoc/pull/114 | open, awaiting owner review (lib/linkUrl.ts completeLinkUrl adds https/http/mailto in both link dialogs; InputDialog Enter preventDefault so the editor doesn't replace the selection; #113/#112/#111/#108/#103/#102/#98/#88/#84/#77/#75/#67 still open; scheduled run)
 - 2026-12-30 | bug | bug/markdown-export-tables | https://github.com/hawk-doc/hawkdoc/pull/115 | open, awaiting owner review (TABLE_EXPORT_TRANSFORMER in lib/markdownExport.ts: GFM tables, cell blocks joined with <br>, pipes escaped, merged cells padded; #114/#113/#112/#111/#108/#103/#102/#98/#88/#84/#77/#75/#67 still open; scheduled run)
+- 2026-12-31 | enhancement | enhancement/table-menu-keyboard-activation | https://github.com/hawk-doc/hawkdoc/pull/116 | open, awaiting owner review (Alt+F10 focuses the table action menu, arrows/Home/End, Enter/Space, Esc; SHORTCUTS.tableActions, keysOf shows Alt; #115-#111/#108/#103/#102/#98/#88/#84/#77/#75/#67 still open; scheduled run)
 
 ## Lessons
 - `git ls-remote --heads origin` first: the local clone only knows main; `dev` and all other branches must be fetched.
@@ -124,3 +126,4 @@
 - 2026-12-28: Setup prompt fired again (push OK; routine already exists, no duplicate created). Headless editors lose their selection between updates: read it in `editorState.read` or carry it over with `$setSelection(clone)`. In Playwright wait ~150ms between selection keys and commands. Web tests now 403 (dev without #112).
 - 2026-12-29: Setup prompt fired again (push OK; routine already exists, no duplicate created). Handlers that move focus on keydown must preventDefault, or the key's default action hits the newly focused element (jsdom can't show it, Playwright does). EditorToolbar has its own textbox (font size): query dialogs by name. Web tests now 414 (dev without #112/#113).
 - 2026-12-30: Setup prompt fired again (push OK; routine already exists, no duplicate created). Look for node types missing from each exporter's transformers/model. Lexical element transformers' `export` gets an exportChildren callback that keeps inline formatting. Ran lint, both typechecks and both test suites in one parallel batch: ~45s. Web tests now 394 (dev without #112-#114).
+- 2026-12-31: Setup prompt fired again (push OK; routine already exists, no duplicate created). Checkout the `dev`-based branch BEFORE `npm ci` (main's lockfile lacks deps), and run it in the foreground (~15-40s). Start vite with `setsid ... </dev/null &` or the command hangs. Check a control is reachable by Tab before making it keyboard-activatable. Web tests now 397 (dev without open PRs).
