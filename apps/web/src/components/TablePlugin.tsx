@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { TablePlugin as LexicalTablePlugin } from '@lexical/react/LexicalTablePlugin';
 import {
@@ -10,13 +10,15 @@ import {
   $deleteTableRow__EXPERIMENTAL,
   $isTableRowNode,
 } from '@lexical/table';
-import { $getSelection, $isRangeSelection } from 'lexical';
+import { $getSelection, $isRangeSelection, COMMAND_PRIORITY_HIGH, KEY_DOWN_COMMAND } from 'lexical';
 import { Plus, Trash2 } from 'lucide-react';
+import { SHORTCUTS, matches } from '../lib/shortcuts';
 
 function TableActionMenuPlugin(): JSX.Element | null {
   const [editor] = useLexicalComposerContext();
   const [showMenu, setShowMenu] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return editor.registerUpdateListener(({ editorState }) => {
@@ -46,6 +48,49 @@ function TableActionMenuPlugin(): JSX.Element | null {
       });
     });
   }, [editor]);
+
+  // Tab moves between cells, so the menu needs its own key to be reachable
+  useEffect(() => {
+    return editor.registerCommand(
+      KEY_DOWN_COMMAND,
+      (event) => {
+        const firstButton = menuRef.current?.querySelector('button');
+        if (!firstButton || !matches(event, SHORTCUTS.tableActions)) return false;
+        event.preventDefault();
+        firstButton.focus();
+        return true;
+      },
+      COMMAND_PRIORITY_HIGH,
+    );
+  }, [editor]);
+
+  const handleMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      // Keep Escape from also leaving focus mode
+      e.stopPropagation();
+      e.preventDefault();
+      editor.focus();
+      return;
+    }
+    const buttons = Array.from(e.currentTarget.querySelectorAll('button'));
+    const current = buttons.findIndex((button) => button === document.activeElement);
+    const targets: Record<string, number> = {
+      ArrowRight: (current + 1) % buttons.length,
+      ArrowLeft: (current - 1 + buttons.length) % buttons.length,
+      Home: 0,
+      End: buttons.length - 1,
+    };
+    const target = targets[e.key];
+    if (current === -1 || target === undefined) return;
+    e.preventDefault();
+    buttons[target].focus();
+  };
+
+  // The pointer never takes focus from the editor; the keyboard has to give it back
+  const runFromKeyboard = (action: () => void) => {
+    action();
+    editor.focus();
+  };
 
   const addRow = useCallback(() => {
     editor.update(() => {
@@ -96,26 +141,28 @@ function TableActionMenuPlugin(): JSX.Element | null {
 
   return (
     <div
+      ref={menuRef}
       role="toolbar"
       aria-label="Table actions"
       className="fixed z-50 flex items-center gap-0.5 bg-white dark:bg-[#2d2f31] rounded-lg shadow-lg border border-notion-border dark:border-[#3c4043] px-1 py-0.5"
       style={{ top: menuPos.top, left: menuPos.left }}
       onMouseDown={(e) => e.preventDefault()}
+      onKeyDown={handleMenuKeyDown}
     >
-      <ActionBtn title="Add row below" onClick={addRow}>
+      <ActionBtn title="Add row below" onClick={addRow} onKeyboardActivate={runFromKeyboard}>
         <Plus size={12} aria-hidden="true" />
         <span aria-hidden="true" className="text-[10px]">Row</span>
       </ActionBtn>
-      <ActionBtn title="Add column right" onClick={addColumn}>
+      <ActionBtn title="Add column right" onClick={addColumn} onKeyboardActivate={runFromKeyboard}>
         <Plus size={12} aria-hidden="true" />
         <span aria-hidden="true" className="text-[10px]">Col</span>
       </ActionBtn>
       <div aria-hidden="true" className="w-px h-4 bg-notion-border dark:bg-[#3c4043] mx-0.5" />
-      <ActionBtn title="Delete row" onClick={deleteRow} danger>
+      <ActionBtn title="Delete row" onClick={deleteRow} onKeyboardActivate={runFromKeyboard} danger>
         <Trash2 size={12} aria-hidden="true" />
         <span aria-hidden="true" className="text-[10px]">Row</span>
       </ActionBtn>
-      <ActionBtn title="Delete column" onClick={deleteColumn} danger>
+      <ActionBtn title="Delete column" onClick={deleteColumn} onKeyboardActivate={runFromKeyboard} danger>
         <Trash2 size={12} aria-hidden="true" />
         <span aria-hidden="true" className="text-[10px]">Col</span>
       </ActionBtn>
@@ -127,11 +174,13 @@ function ActionBtn({
   children,
   title,
   onClick,
+  onKeyboardActivate,
   danger,
 }: {
   children: React.ReactNode;
   title: string;
   onClick: () => void;
+  onKeyboardActivate: (action: () => void) => void;
   danger?: boolean;
 }) {
   return (
@@ -147,6 +196,10 @@ function ActionBtn({
       onMouseDown={(e) => {
         e.preventDefault();
         onClick();
+      }}
+      onClick={(e) => {
+        // Enter and Space fire no mousedown, only a click with a count of 0
+        if (e.detail === 0) onKeyboardActivate(onClick);
       }}
     >
       {children}

@@ -34,6 +34,7 @@ export interface Shortcut {
 export function keysOf(shortcut: Shortcut, apple = isAppleOs()): string[] {
   const keys: string[] = [];
   if (shortcut.mod) keys.push(apple ? '⌘' : 'Ctrl');
+  if (shortcut.alt) keys.push(apple ? '⌥' : 'Alt');
   if (shortcut.shift) keys.push(apple ? '⇧' : 'Shift');
   keys.push(shortcut.key.length === 1 ? shortcut.key.toUpperCase() : shortcut.key);
   return keys;
@@ -68,6 +69,7 @@ export const SHORTCUTS = {
   find: { key: 'f', mod: true, label: 'Find and replace' },
   exportPdf: { key: 'p', mod: true, label: 'Export as PDF' },
   focusMode: { key: '.', mod: true, label: 'Focus mode' },
+  tableActions: { key: 'F10', alt: true, label: 'Table actions (in a table)' },
   reference: { key: '/', mod: true, label: 'Keyboard shortcuts' },
 } as const satisfies Record<string, Shortcut>;
 
@@ -83,7 +85,7 @@ export const SHORTCUT_GROUPS: { heading: string; shortcuts: Shortcut[] }[] = [
   },
   {
     heading: 'Getting around',
-    shortcuts: [SHORTCUTS.focusMode, SHORTCUTS.reference],
+    shortcuts: [SHORTCUTS.focusMode, SHORTCUTS.tableActions, SHORTCUTS.reference],
   },
   {
     heading: 'Exporting',
