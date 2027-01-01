@@ -5,6 +5,7 @@ import { createElement, type ReactNode } from 'react';
 import { $getRoot, $createParagraphNode, $createTextNode, type SerializedEditorState } from 'lexical';
 import { VersionHistoryPanel } from './VersionHistoryPanel';
 import { recordLocalVersion, LOCAL_VERSION_INTERVAL_MS } from '../lib/versions/localVersions';
+import { versionDay } from '../lib/versions/format';
 import { yjsUpdateFor } from '../test/collab';
 
 const DOC = '11111111-1111-1111-1111-111111111111';
@@ -33,11 +34,9 @@ const at = (hour: number) =>
   new Date(Date.UTC(DAY.getUTCFullYear(), DAY.getUTCMonth(), DAY.getUTCDate(), hour, 0)).toISOString();
 const AT_10 = at(10);
 const AT_11 = at(11);
-// The heading the panel should print for that day, in this environment's locale
-const DAY_HEADING = new Date(at(10)).toLocaleDateString(undefined, {
-  day: 'numeric',
-  month: 'long',
-});
+// The heading the panel should print for that day. It includes the year in early
+// January, when a week ago is last year (format.test.ts covers the wording).
+const DAY_HEADING = versionDay(new Date(AT_10).getTime());
 
 /** Stands in for a version whose content the API refuses to return */
 const FAILS = '__fails__';

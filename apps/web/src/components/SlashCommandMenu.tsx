@@ -5,6 +5,7 @@ import {
   $isRangeSelection,
   $isTextNode,
   $createParagraphNode,
+  type ElementNode,
   type LexicalEditor,
   COMMAND_PRIORITY_LOW,
   KEY_ARROW_DOWN_COMMAND,
@@ -20,6 +21,7 @@ import {
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
 } from '@lexical/list';
+import { $setBlocksType } from '@lexical/selection';
 import { $insertNodeToNearestRoot } from '@lexical/utils';
 import { $createCodeNode } from '@lexical/code';
 import { $createHorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
@@ -28,6 +30,29 @@ import { INSERT_TABLE_COMMAND } from '@lexical/table';
 import { $createPageBreakNode } from '../nodes/PageBreakNode';
 import type { SlashCommand } from '../interfaces';
 
+/**
+ * Turns the block holding the caret into another type, keeping its text. Only
+ * that block changes: inside a list or a table cell the rest stays as it is.
+ */
+function $convertBlock(createBlock: () => ElementNode): void {
+  const selection = $getSelection();
+  if ($isRangeSelection(selection)) $setBlocksType(selection, createBlock);
+}
+
+/** Deletes the typed command, from its slash up to the caret, and nothing else. */
+function $removeSlashText(): void {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return;
+  const { anchor } = selection;
+  const node = anchor.getNode();
+  if (!$isTextNode(node)) return;
+  const slashIndex = node.getTextContent().slice(0, anchor.offset).lastIndexOf('/');
+  if (slashIndex === -1) return;
+  anchor.set(node.getKey(), slashIndex, 'text');
+  selection.removeText();
+}
+
+// `execute` runs inside an editor update, after the typed command is removed.
 const COMMANDS: SlashCommand[] = [
   {
     id: 'h1',
@@ -35,18 +60,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Large section heading',
     icon: 'H1',
     shortcut: '#',
-    execute: (editor) => {
-      editor.update(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection)) return;
-        const node = selection.anchor.getNode();
-        const parent = node.getTopLevelElement();
-        if (!parent) return;
-        const heading = $createHeadingNode('h1');
-        parent.replace(heading);
-        heading.select();
-      });
-    },
+    execute: () => $convertBlock(() => $createHeadingNode('h1')),
   },
   {
     id: 'h2',
@@ -54,18 +68,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Medium section heading',
     icon: 'H2',
     shortcut: '##',
-    execute: (editor) => {
-      editor.update(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection)) return;
-        const node = selection.anchor.getNode();
-        const parent = node.getTopLevelElement();
-        if (!parent) return;
-        const heading = $createHeadingNode('h2');
-        parent.replace(heading);
-        heading.select();
-      });
-    },
+    execute: () => $convertBlock(() => $createHeadingNode('h2')),
   },
   {
     id: 'h3',
@@ -73,36 +76,14 @@ const COMMANDS: SlashCommand[] = [
     description: 'Small section heading',
     icon: 'H3',
     shortcut: '###',
-    execute: (editor) => {
-      editor.update(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection)) return;
-        const node = selection.anchor.getNode();
-        const parent = node.getTopLevelElement();
-        if (!parent) return;
-        const heading = $createHeadingNode('h3');
-        parent.replace(heading);
-        heading.select();
-      });
-    },
+    execute: () => $convertBlock(() => $createHeadingNode('h3')),
   },
   {
     id: 'paragraph',
     label: 'Paragraph',
     description: 'Plain text block',
     icon: '¶',
-    execute: (editor) => {
-      editor.update(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection)) return;
-        const node = selection.anchor.getNode();
-        const parent = node.getTopLevelElement();
-        if (!parent) return;
-        const paragraph = $createParagraphNode();
-        parent.replace(paragraph);
-        paragraph.select();
-      });
-    },
+    execute: () => $convertBlock(() => $createParagraphNode()),
   },
   {
     id: 'bullet',
@@ -130,18 +111,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Block quotation',
     icon: '"',
     shortcut: '>',
-    execute: (editor) => {
-      editor.update(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection)) return;
-        const node = selection.anchor.getNode();
-        const parent = node.getTopLevelElement();
-        if (!parent) return;
-        const quote = $createQuoteNode();
-        parent.replace(quote);
-        quote.select();
-      });
-    },
+    execute: () => $convertBlock(() => $createQuoteNode()),
   },
   {
     id: 'code',
@@ -149,18 +119,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Monospace code block',
     icon: '</>',
     shortcut: '```',
-    execute: (editor) => {
-      editor.update(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection)) return;
-        const node = selection.anchor.getNode();
-        const parent = node.getTopLevelElement();
-        if (!parent) return;
-        const code = $createCodeNode();
-        parent.replace(code);
-        code.select();
-      });
-    },
+    execute: () => $convertBlock(() => $createCodeNode()),
   },
   {
     id: 'table',
@@ -241,33 +200,24 @@ export function SlashCommandMenu({
     [query],
   );
 
-  const removeSlashText = useCallback(() => {
-    editor.update(() => {
-      const selection = $getSelection();
-      if (!$isRangeSelection(selection)) return;
-      const node = selection.anchor.getNode();
-      if (!$isTextNode(node)) return;
-      const text = node.getTextContent();
-      const slashIndex = text.lastIndexOf('/');
-      if (slashIndex !== -1) {
-        node.spliceText(slashIndex, text.length - slashIndex, '');
-      }
-    });
-  }, [editor]);
-
   const executeCommand = useCallback(
     (cmd: SlashCommand) => {
-      removeSlashText();
-
       if (cmd.id === 'template-variable') {
+        // The typed command stays until the dialog closes: removing it now would
+        // make the editor close this menu, and the dialog with it.
         setVarDialogOpen(true);
-        return; // keep component mounted for the dialog
+        return;
       }
 
-      cmd.execute(editor);
+      // One update for both steps. Enter already runs inside an update, where a
+      // separate one would be queued until after the command moved the caret.
+      editor.update(() => {
+        $removeSlashText();
+        cmd.execute(editor);
+      });
       onClose();
     },
-    [editor, onClose, removeSlashText],
+    [editor, onClose],
   );
 
   // Keyboard navigation. When nothing matches the menu renders nothing, so it
@@ -296,8 +246,10 @@ export function SlashCommandMenu({
     );
     const removeEnter = editor.registerCommand(
       KEY_ENTER_COMMAND,
-      () => {
+      (event) => {
         if (filtered[selectedIndex]) {
+          // Otherwise the browser also inserts a new line.
+          event?.preventDefault();
           executeCommand(filtered[selectedIndex]);
           return true;
         }
@@ -353,13 +305,17 @@ export function SlashCommandMenu({
         confirmLabel="Insert"
         onConfirm={(varName) => {
           editor.update(() => {
+            $removeSlashText();
             const selection = $getSelection();
             if (!$isRangeSelection(selection)) return;
             selection.insertNodes([$createTemplateVariableNode(varName)]);
           });
           onClose();
         }}
-        onCancel={onClose}
+        onCancel={() => {
+          editor.update($removeSlashText);
+          onClose();
+        }}
       />
     );
   }
