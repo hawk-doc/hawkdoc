@@ -9,6 +9,8 @@ export interface SlashCommand {
   description: string;
   icon: string;
   shortcut?: string;
+  /** Other names the command is found by, in lower case. */
+  keywords?: readonly string[];
   execute: (editor: LexicalEditor) => void;
 }
 

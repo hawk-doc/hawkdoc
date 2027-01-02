@@ -28,6 +28,7 @@ import { $createHorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleN
 import { $createTemplateVariableNode } from '../nodes/TemplateVariableNode';
 import { INSERT_TABLE_COMMAND } from '@lexical/table';
 import { $createPageBreakNode } from '../nodes/PageBreakNode';
+import { filterSlashCommands } from '../lib/slashCommands';
 import type { SlashCommand } from '../interfaces';
 
 /**
@@ -60,6 +61,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Large section heading',
     icon: 'H1',
     shortcut: '#',
+    keywords: ['title'],
     execute: () => $convertBlock(() => $createHeadingNode('h1')),
   },
   {
@@ -68,6 +70,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Medium section heading',
     icon: 'H2',
     shortcut: '##',
+    keywords: ['subtitle'],
     execute: () => $convertBlock(() => $createHeadingNode('h2')),
   },
   {
@@ -76,6 +79,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Small section heading',
     icon: 'H3',
     shortcut: '###',
+    keywords: ['subheading'],
     execute: () => $convertBlock(() => $createHeadingNode('h3')),
   },
   {
@@ -83,6 +87,7 @@ const COMMANDS: SlashCommand[] = [
     label: 'Paragraph',
     description: 'Plain text block',
     icon: '¶',
+    keywords: ['text', 'plain text', 'normal', 'body'],
     execute: () => $convertBlock(() => $createParagraphNode()),
   },
   {
@@ -91,6 +96,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Unordered list',
     icon: '•',
     shortcut: '-',
+    keywords: ['unordered list', 'ul'],
     execute: (editor) => {
       editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
     },
@@ -101,6 +107,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Ordered list',
     icon: '1.',
     shortcut: '1.',
+    keywords: ['ordered list', 'ol'],
     execute: (editor) => {
       editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
     },
@@ -111,6 +118,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Block quotation',
     icon: '"',
     shortcut: '>',
+    keywords: ['blockquote', 'citation'],
     execute: () => $convertBlock(() => $createQuoteNode()),
   },
   {
@@ -119,6 +127,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Monospace code block',
     icon: '</>',
     shortcut: '```',
+    keywords: ['pre', 'snippet', 'monospace'],
     execute: () => $convertBlock(() => $createCodeNode()),
   },
   {
@@ -126,6 +135,7 @@ const COMMANDS: SlashCommand[] = [
     label: 'Table',
     description: 'Insert a table',
     icon: '⊞',
+    keywords: ['grid'],
     execute: (editor) => {
       editor.dispatchCommand(INSERT_TABLE_COMMAND, {
         rows: '3',
@@ -140,6 +150,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Horizontal rule',
     icon: '—',
     shortcut: '---',
+    keywords: ['hr', 'horizontal rule', 'rule', 'line', 'separator'],
     execute: (editor) => {
       editor.update(() => {
         const hr = $createHorizontalRuleNode();
@@ -152,6 +163,7 @@ const COMMANDS: SlashCommand[] = [
     label: 'Page Break',
     description: 'Force a new page in PDF export',
     icon: '⌧',
+    keywords: ['new page'],
     execute: (editor) => {
       editor.update(() => {
         const node = $createPageBreakNode();
@@ -168,6 +180,7 @@ const COMMANDS: SlashCommand[] = [
     description: 'Insert {{variable}} placeholder',
     icon: '{{}}',
     shortcut: '{{}}',
+    keywords: ['placeholder', 'field'],
     execute: () => { /* handled by SlashCommandMenu with InputDialog */ },
   },
 ];
@@ -189,16 +202,7 @@ export function SlashCommandMenu({
   const [varDialogOpen, setVarDialogOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const filtered = useMemo(
-    () =>
-      COMMANDS.filter(
-        (cmd) =>
-          query === '' ||
-          cmd.label.toLowerCase().includes(query.toLowerCase()) ||
-          cmd.id.toLowerCase().includes(query.toLowerCase()),
-      ),
-    [query],
-  );
+  const filtered = useMemo(() => filterSlashCommands(COMMANDS, query), [query]);
 
   const executeCommand = useCallback(
     (cmd: SlashCommand) => {
