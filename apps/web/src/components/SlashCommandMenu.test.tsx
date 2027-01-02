@@ -90,6 +90,30 @@ describe('SlashCommandMenu keyboard handling', () => {
   });
 });
 
+describe('SlashCommandMenu search', () => {
+  it.each([
+    ['ul', 'Bullet List'],
+    ['ol', 'Numbered List'],
+    ['hr', 'Divider'],
+    ['text', 'Paragraph'],
+    ['blockquote', 'Quote'],
+    ['snippet', 'Code Block'],
+    ['title', 'Heading 1'],
+    ['placeholder', 'Template Variable'],
+  ])('offers /%s as %s first', (query, label) => {
+    const { container } = setup(query);
+    expect(container.querySelector('.slash-menu-item.selected')?.textContent).toContain(label);
+  });
+
+  it.each(['usr', 'etc', 'home', 'tmp', 'var/log', 'dev', 'bin', 'opt'])(
+    'stays closed for the path /%s',
+    (query) => {
+      const { container } = setup(query);
+      expect(container.querySelector('.slash-menu')).toBeNull();
+    },
+  );
+});
+
 describe('SlashCommandMenu scroll handling', () => {
   it('stays open when its own list scrolls', () => {
     const { container, onClose } = setup('');
